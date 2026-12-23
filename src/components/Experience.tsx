@@ -45,7 +45,6 @@ export default function Experience() {
       const node = item.querySelector('.dossier-node');
       
       gsap.to(box, {
-        boxShadow: "0 0 40px rgba(215,38,61,0.1)",
         borderColor: "var(--red)",
         duration: 0.4,
         scrollTrigger: {
@@ -58,7 +57,6 @@ export default function Experience() {
 
       gsap.to(node, {
         backgroundColor: "var(--red)",
-        boxShadow: "0 0 20px var(--red)",
         scale: 1.5,
         duration: 0.4,
         scrollTrigger: {
@@ -76,39 +74,8 @@ export default function Experience() {
   }, []);
 
   return (
-    // Static Dark Background - Removed overflow-hidden so glitch blocks can bleed out
     <section id="experience" ref={sectionRef} className="relative py-[150px] md:py-[200px] bg-[#050404] text-[var(--bg)] z-10 border-none">
       
-      {/* TOP GLITCH LEAK TRANSITION */}
-      <div className="absolute top-0 left-0 w-full h-[60px] md:h-[120px] -translate-y-[99%] flex items-end z-30 pointer-events-none">
-        {Array.from({ length: 50 }).map((_, i) => {
-          const h = ((i * 37 + 13) % 80) + 20;
-          const isRed = (i * 11 + 7) % 10 > 8; // ~10% chance
-          return (
-            <div 
-              key={i} 
-              className={`flex-1 ${isRed ? 'bg-[var(--red)] shadow-[0_0_20px_var(--red)] z-10' : 'bg-[#050404] border-t-2 border-[var(--red)] shadow-[0_-5px_15px_rgba(215,38,61,0.4)]'}`} 
-              style={{ height: `${h}%` }} 
-            />
-          );
-        })}
-      </div>
-
-      {/* BOTTOM GLITCH LEAK TRANSITION */}
-      <div className="absolute bottom-0 left-0 w-full h-[60px] md:h-[120px] translate-y-[99%] flex items-start z-30 pointer-events-none">
-        {Array.from({ length: 50 }).map((_, i) => {
-          const h = ((i * 41 + 19) % 80) + 20;
-          const isRed = (i * 13 + 5) % 10 > 8; // ~10% chance
-          return (
-            <div 
-              key={i} 
-              className={`flex-1 ${isRed ? 'bg-[var(--red)] shadow-[0_0_20px_var(--red)] z-10' : 'bg-[#050404] border-b-2 border-[var(--red)] shadow-[0_5px_15px_rgba(215,38,61,0.4)]'}`} 
-              style={{ height: `${h}%` }} 
-            />
-          );
-        })}
-      </div>
-
       {/* Background Cyber Glow */}
       <div className="absolute inset-0 pointer-events-none opacity-[0.12]" style={{ backgroundImage: "radial-gradient(circle at 50% 50%, var(--red) 0%, transparent 70%)", mixBlendMode: "screen" }} />
 
@@ -130,8 +97,8 @@ export default function Experience() {
         {/* Cinematic Central Timeline */}
         <div className="flex flex-col gap-12 md:gap-0 relative pb-10">
           
-          {/* Central Laser Line */}
-          <div className="absolute left-[24px] md:left-1/2 md:-translate-x-1/2 top-0 bottom-10 w-[2px] bg-gradient-to-b from-transparent via-[var(--red)] to-transparent opacity-50 z-0" />
+          {/* Central line */}
+          <div className="absolute left-[24px] md:left-1/2 md:-translate-x-1/2 top-0 bottom-10 w-[2px] bg-[#3A3330] z-0" />
 
           {timeline.map((t, i) => (
             <div key={i} className="dossier-card relative w-full flex flex-col md:flex-row items-start md:items-center justify-center min-h-[300px] pl-[60px] md:pl-0 z-10">
@@ -148,13 +115,10 @@ export default function Experience() {
                <div className={`w-full md:w-1/2 flex flex-col justify-center ${i % 2 === 0 ? 'md:pl-16' : 'md:pr-16'}`}>
                   <div className="dossier-box p-8 md:p-10 border border-[#2A2422] bg-[#0A0707] relative overflow-hidden group">
                      
-                     {/* Cyber Accent Line */}
-                     <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-[var(--red)] to-transparent opacity-50" />
-                     
                      {t.badge && (
                         <div className={`inline-block font-mono text-[9px] px-2.5 py-1 uppercase tracking-widest mb-5 border ${
                           t.badge === 'INTERNSHIP'
-                            ? 'bg-[var(--red)] text-white border-[var(--red)] shadow-[0_0_15px_rgba(215,38,61,0.5)] font-bold'
+                            ? 'bg-[var(--red)] text-white border-[var(--red)] font-bold'
                             : t.highlight
                               ? 'bg-[rgba(215,38,61,0.15)] text-[var(--red)] border-[var(--red)]'
                               : 'bg-transparent text-[#9B948C] border-[#3A3330]'
@@ -246,7 +210,7 @@ export default function Experience() {
                     <div className="font-mono text-[#9B948C] text-[10px] tracking-[.2em] border border-[#2A2422] px-3 py-1 uppercase">
                       {c.year}
                     </div>
-                    <div className="w-2 h-2 rounded-full bg-[var(--red)] shadow-[0_0_10px_var(--red)]" />
+                    <div className="w-2 h-2 rounded-full bg-[var(--red)]" />
                   </div>
 
                   <div className="relative z-10 mt-auto flex flex-col items-start">
@@ -272,7 +236,7 @@ export default function Experience() {
                   </div>
                 </div>
 
-                {/* Laser Accent */}
+                {/* Open indicator */}
                 <div className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--red)] transition-transform duration-700 origin-left ${isOpen ? "scale-x-100" : "scale-x-0"}`} />
               </div>
               );

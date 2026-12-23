@@ -6,8 +6,6 @@ import ScrollTrigger from "gsap/ScrollTrigger";
 import { site, projects } from "@/data/projects";
 import { getLenis } from "@/lib/useLenis";
 import { withBasePath } from "@/lib/basePath";
-import HeroSignal from "./HeroSignal";
-import MatrixRain from "./MatrixRain";
 
 const STATS = [
   { num: String(projects.length).padStart(2, "0"), label: "Systems shipped" },
@@ -16,40 +14,6 @@ const STATS = [
 ];
 
 import MagneticButton from "@/components/MagneticButton";
-
-function ScrambleHoverText({ text, children, className }: { text: string; children?: React.ReactNode; className?: string }) {
-  const [display, setDisplay] = useState(text);
-  const [isHovered, setIsHovered] = useState(false);
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$*&%";
-
-  useEffect(() => {
-    if (!isHovered) {
-      setDisplay(text);
-      return;
-    }
-    let iter = 0;
-    const interval = setInterval(() => {
-      setDisplay(text.split("").map((c, i) => {
-        if (i < iter) return text[i];
-        if (c === " ") return " ";
-        return chars[Math.floor(Math.random() * chars.length)];
-      }).join(""));
-      if (iter >= text.length) clearInterval(interval);
-      iter += 1/2; 
-    }, 30);
-    return () => clearInterval(interval);
-  }, [isHovered, text]);
-
-  return (
-    <span 
-      className={className}
-      onMouseEnter={() => setIsHovered(true)} 
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      {display}{children}
-    </span>
-  );
-}
 
 export default function Hero() {
   const [photoOk, setPhotoOk] = useState(true);
@@ -60,7 +24,7 @@ export default function Hero() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       gsap.set(
-        [".eyebrow-mono", "h1.name", ".role-line", ".hero-statement", ".cta-row", ".stat-strip", ".scroll-cue", ".hero-photo", ".hero-photo img", ".scan-bar"],
+        [".eyebrow-mono", "h1.name", ".role-line", ".hero-statement", ".cta-row", ".stat-strip", ".scroll-cue", ".hero-photo", ".hero-photo img"],
         { opacity: 1, y: 0, scale: 1, clipPath: "inset(0% 0 0 0)" }
       );
       return;
@@ -80,8 +44,6 @@ export default function Hero() {
         { clipPath: "inset(0 0 0% 0)", duration: 1.1, ease: "cubic-bezier(.65,0,.35,1)" }
       )
         .fromTo(".hero-photo img", { scale: 1.15 }, { scale: 1, duration: 1.6, ease: "power2.out" }, "<")
-        .fromTo(".scan-bar", { top: "-8%", opacity: 1 }, { top: "108%", opacity: 1, duration: 1.0, ease: "power1.inOut" }, "<+0.15")
-        .set(".scan-bar", { opacity: 0 })
         .from(".eyebrow-mono", { opacity: 0, y: 10, duration: 0.5 }, "-=1.1")
         .from("h1.name .line", { opacity: 0, y: "100%", duration: 0.7, stagger: 0.08 }, "-=.35")
         .from(".role-line", { opacity: 0, y: 10, duration: 0.5 }, "-=.35")
@@ -103,8 +65,7 @@ export default function Hero() {
           },
         })
         .to(".hero-photo img", { scale: 1.12, ease: "none" }, 0)
-        .to(".hero-text-block", { y: -60, opacity: 0.25, ease: "none" }, 0)
-        .to(".hero-signal", { opacity: 0.15, ease: "none" }, 0);
+        .to(".hero-text-block", { y: -60, opacity: 0.25, ease: "none" }, 0);
     }, wrapperRef);
 
     return () => ctx.revert();
@@ -145,12 +106,6 @@ export default function Hero() {
         className="sticky top-0 z-0 h-screen flex items-center overflow-hidden text-[var(--bg)]"
         style={{ background: "var(--red-dark)" }}
       >
-        <div className="hero-signal">
-          <HeroSignal />
-        </div>
-        
-        <MatrixRain opacity={0.1} />
-
         {/* Full-bleed photo panel — the person, not a stock decoration, is the hero's dominant visual */}
         <div
           ref={photoRef}
@@ -173,11 +128,6 @@ export default function Hero() {
               </svg>
             </div>
           )}
-          {/* one-time "scan" sweep on load — an analysis pass over the photo, not a gimmick loop */}
-          <div
-            className="scan-bar absolute left-0 w-full pointer-events-none"
-            style={{ height: "14%", top: "-8%", background: "linear-gradient(180deg, transparent, rgba(255,255,255,.5) 45%, rgba(255,255,255,.9) 50%, rgba(255,255,255,.5) 55%, transparent)", mixBlendMode: "overlay" }}
-          />
           {/* duotone: mutes the photo into the red/black palette instead of sitting as a plain color photo */}
           <div className="absolute inset-0 pointer-events-none" style={{ background: "var(--red)", mixBlendMode: "color", opacity: 0.85 }} />
           <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(0deg, var(--red-dark) 0%, transparent 45%)" }} />
@@ -203,11 +153,11 @@ export default function Hero() {
               style={{ fontSize: "clamp(46px, 7.4vw, 118px)" }}
             >
               <span className="line block overflow-hidden">
-                <ScrambleHoverText text="MOHAMED" className="inline-block" />
+                <span className="inline-block">MOHAMED</span>
               </span>
               <span className="line block overflow-hidden flex items-baseline">
-                <ScrambleHoverText text="AFFAN" className="inline-block mr-4 md:mr-6" />
-                <ScrambleHoverText text="H" className="inline-block text-[var(--ink)]" />
+                <span className="inline-block mr-4 md:mr-6">AFFAN</span>
+                <span className="inline-block text-[var(--ink)]">H</span>
               </span>
             </h1>
             <div className="role-line font-mono tracking-[.04em] mb-7" style={{ fontSize: "clamp(13px,1.6vw,16px)", color: "rgba(250,248,245,.85)" }}>
@@ -236,7 +186,7 @@ export default function Hero() {
                   }}
                   data-cursor="EXPLORE ↗"
                   data-dark-cursor
-                  className="btn-glitch font-mono text-xs tracking-[.06em] px-7 py-4 border-2 inline-flex items-center gap-2 transition-colors"
+                  className="btn-hero font-mono text-xs tracking-[.06em] px-7 py-4 border-2 inline-flex items-center gap-2 transition-colors"
                   style={{ borderColor: "var(--bg)", background: "var(--bg)", color: "var(--red-dark)" }}
                 >
                   Explore Work
@@ -249,7 +199,7 @@ export default function Hero() {
                   rel="noopener"
                   data-cursor="OPEN ↗"
                   data-dark-cursor
-                  className="btn-glitch font-mono text-xs tracking-[.06em] px-7 py-4 border-2 inline-flex items-center gap-2 transition-colors hover:bg-white/10"
+                  className="btn-hero font-mono text-xs tracking-[.06em] px-7 py-4 border-2 inline-flex items-center gap-2 transition-colors hover:bg-white/10"
                   style={{ borderColor: "rgba(250,248,245,.4)", color: "var(--bg)" }}
                 >
                   GitHub ↗

@@ -80,7 +80,7 @@ export default function SecurityLab() {
       <div className="absolute top-0 left-0 w-full h-[60px] md:h-[120px] -translate-y-[99%] z-30 pointer-events-none">
         <svg preserveAspectRatio="none" viewBox="0 0 100 100" className="w-full h-full block">
           <polygon points="0,100 100,0 100,100" fill="var(--black-panel)" />
-          <polyline points="0,100 100,0" stroke="var(--red)" strokeWidth="0.8" fill="none" style={{ filter: "drop-shadow(0 0 10px var(--red))" }} />
+          <polyline points="0,100 100,0" stroke="var(--red)" strokeWidth="0.8" fill="none" />
         </svg>
       </div>
 
@@ -88,7 +88,7 @@ export default function SecurityLab() {
       <div className="absolute bottom-0 left-0 w-full h-[60px] md:h-[120px] translate-y-[99%] z-30 pointer-events-none">
         <svg preserveAspectRatio="none" viewBox="0 0 100 100" className="w-full h-full block">
           <polygon points="0,0 100,0 100,100" fill="var(--black-panel)" />
-          <polyline points="0,0 100,100" stroke="var(--red)" strokeWidth="0.8" fill="none" style={{ filter: "drop-shadow(0 0 10px var(--red))" }} />
+          <polyline points="0,0 100,100" stroke="var(--red)" strokeWidth="0.8" fill="none" />
         </svg>
       </div>
 
@@ -151,21 +151,15 @@ export default function SecurityLab() {
               </div>
             </div>
           </div>
-          <div className="lab-visual min-h-[420px] flex flex-col p-6 md:p-8 rounded-lg border relative overflow-hidden group" style={{ background: "#050404", borderColor: isAttack ? "var(--red)" : "#2A2422", transition: "all 0.4s ease", boxShadow: isAttack ? "0 0 50px rgba(215,38,61,0.1) inset" : "0 0 30px rgba(0,0,0,0.5) inset" }}>
+          <div className="lab-visual min-h-[420px] flex flex-col p-6 md:p-8 rounded-lg border relative overflow-hidden group" style={{ background: "#050404", borderColor: isAttack ? "var(--red)" : "#2A2422", transition: "all 0.4s ease" }}>
             
-            {/* Moving Grid Background */}
-            <div className="absolute inset-0 pointer-events-none opacity-[0.05] animate-pan-grid" style={{ backgroundImage: "linear-gradient(rgba(250,248,245,1) 1px, transparent 1px), linear-gradient(90deg, rgba(250,248,245,1) 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
+            {/* Grid Background */}
+            <div className="absolute inset-0 pointer-events-none opacity-[0.05]" style={{ backgroundImage: "linear-gradient(rgba(250,248,245,1) 1px, transparent 1px), linear-gradient(90deg, rgba(250,248,245,1) 1px, transparent 1px)", backgroundSize: "30px 30px" }} />
             
-            {/* CRT Overlay */}
-            <div className="absolute inset-0 pointer-events-none opacity-[0.12] z-0 mix-blend-overlay" style={{ background: "linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.8) 51%)", backgroundSize: "100% 4px" }} />
-
-            {/* Sweeping Scanline */}
-            <div className="absolute top-0 left-0 right-0 h-[2px] z-0 opacity-40 animate-scanline pointer-events-none" style={{ background: isAttack ? "var(--red)" : "#8ac48f", boxShadow: isAttack ? "0 0 20px 2px var(--red)" : "0 0 20px 2px #8ac48f" }} />
-
             {/* Dashboard Header */}
             <div className="relative z-10 flex justify-between items-center mb-8 border-b pb-3" style={{ borderColor: isAttack ? "rgba(215,38,61,0.3)" : "#2A2422", transition: "border-color 0.4s ease" }}>
               <div className="flex gap-3 items-center">
-                 <span className={`w-2.5 h-2.5 rounded-full ${isAttack ? 'bg-[var(--red)] animate-pulse' : 'bg-[#8ac48f]'}`} style={{ boxShadow: isAttack ? "0 0 10px var(--red)" : "0 0 10px #8ac48f" }} />
+                 <span className={`w-2.5 h-2.5 rounded-full ${isAttack ? 'bg-[var(--red)]' : 'bg-[#8ac48f]'}`} />
                  <span className="font-mono text-[10px] tracking-[.2em] uppercase font-bold" style={{ color: isAttack ? 'var(--red)' : '#8ac48f', transition: "color 0.4s ease" }}>
                    {isAttack ? "SYSTEM LOCKDOWN ENGAGED" : "NODE-01 SECURE"}
                  </span>
@@ -182,7 +176,6 @@ export default function SecurityLab() {
                 label="SYSTEM LOAD" 
                 value={`${sysLoad.toFixed(1)}%`} 
                 color={isAttack ? "var(--red)" : isWarn ? "#e0b34d" : "#8ac48f"}
-                glitch={isAttack}
               />
               
               <MetricCard 
@@ -204,7 +197,7 @@ export default function SecurityLab() {
                 <div className="font-mono text-[9px] tracking-[.15em] opacity-70 mb-2" style={{ color: "var(--bg)" }}>
                   FIREWALL STATUS
                 </div>
-                <div className={`font-display font-bold text-2xl tracking-wide ${isAttack ? 'animate-pulse' : ''}`} style={{ color: isAttack ? "var(--red)" : isWarn ? "#e0b34d" : "#8ac48f", textShadow: isAttack ? "0 0 15px var(--red)" : "none" }}>
+                <div className="font-display font-bold text-2xl tracking-wide" style={{ color: isAttack ? "var(--red)" : isWarn ? "#e0b34d" : "#8ac48f" }}>
                   {firewallStatus}
                 </div>
                 {isAttack && (
@@ -219,11 +212,6 @@ export default function SecurityLab() {
 
             </div>
 
-            {/* Warning Overlay */}
-            {isAttack && (
-              <div className="absolute inset-0 z-20 pointer-events-none flex items-center justify-center bg-[rgba(215,38,61,0.05)] border-[2px] border-[var(--red)] animate-pulse mix-blend-overlay" />
-            )}
-            
           </div>
         </Reveal>
       </div>
@@ -231,19 +219,19 @@ export default function SecurityLab() {
   );
 }
 
-function MetricCard({ label, value, color, glitch }: { label: string; value: string; color: string; glitch?: boolean }) {
+function MetricCard({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="p-4 md:p-5 border relative overflow-hidden transition-all duration-300 flex flex-col justify-between" 
          style={{ borderColor: "#2A2422", background: "rgba(20, 15, 15, 0.6)" }}>
-      {/* Neon Side Accent */}
-      <div className="absolute left-0 top-0 bottom-0 w-[2px] transition-colors duration-300" style={{ background: color, boxShadow: `0 0 10px ${color}` }} />
+      {/* Side accent */}
+      <div className="absolute left-0 top-0 bottom-0 w-[2px] transition-colors duration-300" style={{ background: color }} />
       
       <div className="font-mono text-[9px] tracking-[.15em] opacity-70 mb-4 ml-1" style={{ color: "var(--bg)" }}>
         {label}
       </div>
       <div 
-        className={`font-display font-bold text-3xl md:text-4xl tracking-tight ml-1 ${glitch ? 'animate-pulse' : ''}`} 
-        style={{ color, textShadow: glitch ? `0 0 15px ${color}` : "none", transition: "color 0.3s ease" }}
+        className="font-display font-bold text-3xl md:text-4xl tracking-tight ml-1" 
+        style={{ color, transition: "color 0.3s ease" }}
       >
         {value}
       </div>

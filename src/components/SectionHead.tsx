@@ -1,5 +1,4 @@
 import Reveal from "./Reveal";
-import CyberSlice from "./CyberSlice";
 
 export default function SectionHead({
   num,
@@ -20,7 +19,7 @@ export default function SectionHead({
           className="font-display font-extrabold uppercase leading-[1.02] tracking-[-.01em] max-w-[700px] mt-2"
           style={{ fontSize: "clamp(34px,4.6vw,60px)" }}
         >
-          <CyberSlice>{title}</CyberSlice>
+          {title}
         </h2>
       </div>
       {sub && (

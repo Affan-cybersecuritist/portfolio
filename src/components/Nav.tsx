@@ -51,7 +51,7 @@ export default function Nav() {
               key={l.href}
               href={l.href}
               onClick={go(l.href)}
-              className="glitch-text-hover font-mono text-[11px] tracking-[.06em] transition-colors relative pb-[2px] group"
+              className="font-mono text-[11px] tracking-[.06em] transition-colors relative pb-[2px] group"
               style={{ color: "rgba(250,248,245,.75)" }}
             >
               {l.label}

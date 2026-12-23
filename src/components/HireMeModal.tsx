@@ -61,7 +61,7 @@ export default function HireMeModal() {
           <h2 className="font-display font-black text-base sm:text-2xl text-white uppercase tracking-tighter">MOHAMED AFFAN H</h2>
           <div className="hidden md:flex gap-6 font-mono text-xs">
             <a href={`mailto:${site.email}`} data-cursor="EMAIL" className="text-gray-400 hover:text-[var(--red)] transition-colors flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-[var(--red)] rounded-full animate-pulse" /> EMAIL
+              <span className="w-1.5 h-1.5 bg-[var(--red)] rounded-full" /> EMAIL
             </a>
             <a href="tel:+919500464771" data-cursor="CALL" className="text-gray-400 hover:text-[var(--red)] transition-colors">PHONE</a>
             <a href={site.linkedin} target="_blank" rel="noreferrer" data-cursor="LINKEDIN" className="text-gray-400 hover:text-[var(--red)] transition-colors">LINKEDIN</a>

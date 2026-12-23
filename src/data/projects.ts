@@ -15,8 +15,6 @@ export type Project = {
   demo?: string;
   video?: string;
   apk?: string;
-  /** position on the constellation map, percentage of container */
-  pos: { x: number; y: number };
 };
 
 export const projects: Project[] = [
@@ -58,7 +56,6 @@ export const projects: Project[] = [
     demo: "https://affan-cybersecuritist.github.io/thehro/",
     video: "https://drive.google.com/file/d/1L1IBjzM08UuYPnntEOulikQp78IsZYq9/view",
     apk: "https://github.com/Affan-cybersecuritist/thehro/releases/latest/download/thehro.apk",
-    pos: { x: 25, y: 40 },
   },
   {
     id: "ra",
@@ -96,7 +93,6 @@ export const projects: Project[] = [
     ],
     github: "https://github.com/Affan-cybersecuritist/Risk-Autopsy",
     demo: "https://risk-autopsy.onrender.com",
-    pos: { x: 58, y: 14 },
   },
   {
     id: "ng",
@@ -134,7 +130,6 @@ export const projects: Project[] = [
     ],
     github: "https://github.com/Affan-cybersecuritist/network-guardian",
     demo: "https://network-guardian-2.onrender.com/",
-    pos: { x: 82, y: 42 },
   },
   {
     id: "ci",
@@ -163,7 +158,6 @@ export const projects: Project[] = [
       },
     ],
     github: "https://github.com/Affan-cybersecuritist/compliance-intelligence",
-    pos: { x: 58, y: 76 },
   },
   {
     id: "zt",
@@ -189,7 +183,6 @@ export const projects: Project[] = [
       },
     ],
     github: "https://github.com/Affan-cybersecuritist/ZeroTrustUs---Frontends",
-    pos: { x: 20, y: 80 },
   },
 ];
 

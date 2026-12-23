@@ -94,10 +94,6 @@ export default function ThreatScanner() {
         }}
       />
       
-      {/* Random scanning blips (CSS animated) */}
-      <div className="blip absolute w-2 h-2 rounded-full bg-[var(--red)] opacity-0 top-[30%] left-[60%]" style={{ animation: "blip 4s infinite 1s" }} />
-      <div className="blip absolute w-1.5 h-1.5 rounded-full bg-[var(--red)] opacity-0 top-[65%] left-[25%]" style={{ animation: "blip 4s infinite 2.5s" }} />
-
       {/* The A Logo inside Parallax SVG */}
       <svg ref={innerRef} viewBox="0 0 200 200" fill="none" className="relative z-[1] will-change-transform" style={{ width: "62%" }}>
         {/* Outer rings */}
@@ -113,15 +109,8 @@ export default function ThreatScanner() {
         <line x1="180" y1="100" x2="165" y2="100" stroke="#D7263D" strokeWidth="1.5" />
 
         {/* The 'A' */}
-        <path d="M60 130 L100 55 L140 130 M76 100 H124" stroke="#FAF8F5" strokeWidth="4" strokeLinecap="square" style={{ filter: "drop-shadow(0 0 8px rgba(250,248,245,0.4))" }} />
+        <path d="M60 130 L100 55 L140 130 M76 100 H124" stroke="#FAF8F5" strokeWidth="4" strokeLinecap="square" />
       </svg>
-      
-      <style jsx>{`
-        @keyframes blip {
-          0%, 100% { opacity: 0; transform: scale(0.5); }
-          50% { opacity: 0.8; transform: scale(1.5); box-shadow: 0 0 10px var(--red); }
-        }
-      `}</style>
     </div>
   );
 }

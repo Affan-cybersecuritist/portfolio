@@ -80,7 +80,7 @@ export default function Arsenal() {
                   <span className="font-mono text-xs tracking-[.2em] font-black uppercase text-[var(--ink)]">
                     MODULE DETAILS
                   </span>
-                  <span className={`w-2 h-2 rounded-full ${activeItem ? 'bg-[var(--red)] animate-pulse' : 'bg-[var(--ink)]'}`} />
+                  <span className={`w-2 h-2 rounded-full ${activeItem ? 'bg-[var(--red)]' : 'bg-[var(--ink)]'}`} />
                 </div>
 
                 {activeItem ? (
@@ -100,7 +100,7 @@ export default function Arsenal() {
                     <div className="mt-auto">
                       <div className="font-mono text-[10px] text-[var(--ink)] tracking-[.15em] mb-2 uppercase font-bold opacity-60">Deployment Origin</div>
                       <div className="font-mono text-xs text-[var(--red)] uppercase flex items-center gap-2 font-bold tracking-wider border border-[var(--red)] p-3 bg-red-50">
-                         <span className="w-1.5 h-1.5 bg-[var(--red)] inline-block animate-pulse" /> {activeItem.used}
+                         <span className="w-1.5 h-1.5 bg-[var(--red)] inline-block" /> {activeItem.used}
                       </div>
                     </div>
                   </div>

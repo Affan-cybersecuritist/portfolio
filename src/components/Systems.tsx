@@ -137,7 +137,7 @@ function BentoCard({ project: p, onOpen, large = false }: { project: Project; on
             </span>
             {p.flagship && (
               <span className="text-[var(--red)] bg-[rgba(215,38,61,0.1)] px-2 py-0.5 rounded-full flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 bg-[var(--red)] rounded-full animate-pulse" />
+                <span className="w-1.5 h-1.5 bg-[var(--red)] rounded-full" />
                 FLAGSHIP
               </span>
             )}

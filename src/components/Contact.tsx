@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { site } from "@/data/projects";
@@ -34,7 +34,7 @@ export default function Contact() {
       <div className="wrap">
         
         <Reveal className="flex items-center gap-4 mb-8">
-          <div className="w-3 h-3 bg-[var(--red)] rounded-full animate-pulse shadow-[0_0_15px_var(--red)]" />
+          <div className="w-3 h-3 bg-[var(--red)] rounded-full" />
           <div className="font-mono text-[11px] tracking-[.16em] uppercase text-[var(--ink-muted)] font-bold">
             CONTACT
           </div>
@@ -44,7 +44,7 @@ export default function Contact() {
           <span style={{ fontSize: "clamp(48px,8vw,110px)" }}>
             HAVE A SECURITY
             <br />
-            PROBLEM? <em ref={goodRef} className="inline-block text-[var(--red)] not-italic relative z-10 drop-shadow-[0_0_30px_rgba(215,38,61,0.3)]">GOOD.</em>
+            PROBLEM? <em ref={goodRef} className="inline-block text-[var(--red)] not-italic relative z-10">GOOD.</em>
           </span>
         </Reveal>
         
@@ -69,15 +69,11 @@ export default function Contact() {
 }
 
 function ContactBar({ href, label, value }: { href: string; label: string; value: string }) {
-  const [isHovered, setIsHovered] = useState(false);
-
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
       className="group relative flex flex-col md:flex-row md:items-center justify-between p-8 md:p-12 border-b border-[var(--ink)] overflow-hidden cursor-pointer"
     >
       {/* Background slide effect */}
@@ -92,40 +88,12 @@ function ContactBar({ href, label, value }: { href: string; label: string; value
         {/* Connection Trace Line */}
         <div className="hidden md:block flex-1 h-[2px] mx-8 bg-transparent border-t-2 border-dashed border-[var(--ink)] opacity-20 group-hover:opacity-100 group-hover:border-[var(--red)] transition-all duration-500" />
         
-        {/* Decrypting Value */}
+        {/* Value */}
         <div className="mt-6 md:mt-0 font-mono text-sm md:text-xl tracking-widest text-[var(--ink)] group-hover:text-[var(--bg)] transition-colors duration-300 flex items-center gap-6 shrink-0 whitespace-nowrap">
-          <ScrambleText text={value} isHovered={isHovered} />
+          <span>{value}</span>
           <span className="text-3xl text-[var(--red)] group-hover:-rotate-45 transition-transform duration-500">→</span>
         </div>
       </div>
     </a>
   );
-}
-
-function ScrambleText({ text, isHovered }: { text: string; isHovered: boolean }) {
-  const [display, setDisplay] = useState(text);
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$*&%";
-  
-  useEffect(() => {
-    if (!isHovered) {
-      setDisplay(text);
-      return;
-    }
-    
-    let iter = 0;
-    const interval = setInterval(() => {
-      setDisplay(text.split("").map((c, i) => {
-        if (i < iter) return text[i];
-        if (c === " ") return " ";
-        return chars[Math.floor(Math.random() * chars.length)];
-      }).join(""));
-      
-      if (iter >= text.length) clearInterval(interval);
-      iter += 1/2; // Speed of decryption
-    }, 30);
-    
-    return () => clearInterval(interval);
-  }, [isHovered, text]);
-
-  return <span>{display}</span>;
 }

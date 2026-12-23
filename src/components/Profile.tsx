@@ -1,7 +1,6 @@
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import ThreatScanner from "./ThreatScanner";
-import DecodeText from "./DecodeText";
 
 export default function Profile() {
   return (
@@ -18,10 +17,10 @@ export default function Profile() {
               className="font-display font-extrabold uppercase leading-[1.06] mb-9"
               style={{ fontSize: "clamp(30px,4.4vw,52px)" }}
             >
-              <DecodeText text="I don't just study security." />
+              I don't just study security.
               <br />
-              <span className="text-[var(--ink-faint)]"><DecodeText text="I build. I break." /></span>
-              <br /><DecodeText text="I analyze. I rebuild." />
+              <span className="text-[var(--ink-faint)]">I build. I break.</span>
+              <br />I analyze. I rebuild.
             </p>
             <p className="max-w-[54ch] text-[var(--ink-muted)] text-base mb-9 font-medium">
               Cybersecurity undergraduate focused on <strong className="text-[var(--ink)] font-black">security
