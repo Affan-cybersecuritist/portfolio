@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import type { Project } from "@/data/projects";
 import { site } from "@/data/projects";
-import { getLenis } from "@/lib/useLenis";
 
 export default function CaseStudyOverlay({
   project,
@@ -21,7 +20,6 @@ export default function CaseStudyOverlay({
   useEffect(() => {
     if (!project) return;
     document.body.style.overflow = "hidden";
-    getLenis()?.stop();
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -29,7 +27,6 @@ export default function CaseStudyOverlay({
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
-      getLenis()?.start();
       document.removeEventListener("keydown", onKey);
     };
   }, [project, onClose]);

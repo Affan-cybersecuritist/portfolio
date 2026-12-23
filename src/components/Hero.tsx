@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { site, projects } from "@/data/projects";
-import { getLenis } from "@/lib/useLenis";
 import { withBasePath } from "@/lib/basePath";
 
 const STATS = [
@@ -175,15 +174,6 @@ export default function Hero() {
               <MagneticButton strength={20}>
                 <a
                   href="#systems"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const lenis = getLenis();
-                    if (lenis) {
-                      lenis.scrollTo("#systems", { duration: 2, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
-                    } else {
-                      document.getElementById("systems")?.scrollIntoView({ behavior: "smooth" });
-                    }
-                  }}
                   data-cursor="EXPLORE ↗"
                   data-dark-cursor
                   className="btn-hero font-mono text-xs tracking-[.06em] px-7 py-4 border-2 inline-flex items-center gap-2 transition-colors"

@@ -10,12 +10,11 @@ import Experience from "@/components/Experience";
 import BuildLog from "@/components/BuildLog";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
-import SmoothScrollProvider from "@/components/SmoothScrollProvider";
 import HireMeModal from "@/components/HireMeModal";
 
 export default function Home() {
   return (
-    <SmoothScrollProvider>
+    <>
       <Boot />
       <CustomCursor />
       <Nav />
@@ -31,6 +30,6 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-    </SmoothScrollProvider>
+    </>
   );
 }

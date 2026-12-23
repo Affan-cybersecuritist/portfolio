@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { getLenis } from "@/lib/useLenis";
 import { site } from "@/data/projects";
 import MagneticButton from "@/components/MagneticButton";
 
@@ -17,16 +16,6 @@ const LINKS = [
 export default function Nav() {
   const [open, setOpen] = useState(false);
 
-  const go = (href: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    setOpen(false);
-    const target = document.querySelector(href);
-    if (!target) return;
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(target as HTMLElement, { offset: -60 });
-    else target.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
     // A frosted bar, not a transparent one: the nav floats over red, black, and
     // paper sections as the page scrolls, and no single flat text color holds
@@ -39,7 +28,7 @@ export default function Nav() {
       <div className="wrap flex items-center justify-between">
         <a
           href="#hero"
-          onClick={go("#hero")}
+          onClick={() => setOpen(false)}
           className="font-display font-bold text-[19px] tracking-tight transition-colors duration-300 hover:text-[var(--red)] cursor-pointer text-[var(--bg)]"
           aria-label="Scroll to top"
         >
@@ -50,7 +39,7 @@ export default function Nav() {
             <a
               key={l.href}
               href={l.href}
-              onClick={go(l.href)}
+              onClick={() => setOpen(false)}
               className="font-mono text-[11px] tracking-[.06em] transition-colors relative pb-[2px] group"
               style={{ color: "rgba(250,248,245,.75)" }}
             >
@@ -91,7 +80,7 @@ export default function Nav() {
             <a
               key={l.href}
               href={l.href}
-              onClick={go(l.href)}
+              onClick={() => setOpen(false)}
               className="font-mono text-[12px] tracking-[.06em] text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
               {l.label}
