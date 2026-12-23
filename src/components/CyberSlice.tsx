@@ -51,7 +51,7 @@ export default function CyberSlice({ children, className = "" }: { children: Rea
 
       {/* Top Slice */}
       <span
-        className="slice absolute inset-0 block text-[var(--red)] mix-blend-multiply"
+        className="slice absolute inset-0 block"
         style={{ clipPath: "polygon(0 0, 100% 0, 100% 45%, 0 45%)" }}
         aria-hidden="true"
       >
@@ -60,7 +60,7 @@ export default function CyberSlice({ children, className = "" }: { children: Rea
 
       {/* Bottom Slice */}
       <span
-        className="slice absolute inset-0 block text-[var(--red)] mix-blend-multiply"
+        className="slice absolute inset-0 block"
         style={{ clipPath: "polygon(0 55%, 100% 55%, 100% 100%, 0 100%)" }}
         aria-hidden="true"
       >

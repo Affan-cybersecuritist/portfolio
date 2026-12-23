@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Project } from "@/data/projects";
+import { site } from "@/data/projects";
 import { getLenis } from "@/lib/useLenis";
 
 export default function CaseStudyOverlay({
@@ -36,6 +37,9 @@ export default function CaseStudyOverlay({
   return (
     <div
       data-dark-cursor
+      role="dialog"
+      aria-modal="true"
+      aria-label={project ? `${project.title} case study` : "Case study"}
       aria-hidden={!project}
       className="fixed inset-0 z-[700] overflow-y-auto text-[var(--bg)]"
       style={{
@@ -66,13 +70,8 @@ export default function CaseStudyOverlay({
         >
           <div className="flex items-baseline justify-between flex-wrap gap-2 mb-4">
             <div className="font-mono text-[11px] tracking-[.08em]" style={{ color: "var(--red)" }}>
-              {project.flagship ? "SYSTEM 01 — FLAGSHIP" : "CASE STUDY"} · {project.category}
+              {project.flagship ? "FLAGSHIP" : "CASE STUDY"} · {project.category}
             </div>
-            {typeof index === "number" && total && (
-              <div className="font-mono text-[11px] tracking-[.08em]" style={{ color: "#736C64" }}>
-                {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
-              </div>
-            )}
           </div>
           <h2
             className="font-display font-extrabold uppercase leading-[.94] my-4"
@@ -119,7 +118,7 @@ export default function CaseStudyOverlay({
               <a
                 href={project.demo}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 data-cursor="OPEN ↗"
                 className="font-mono text-xs tracking-[.06em] px-7 py-4 border-2 hover:bg-[var(--red-dark)] transition-colors"
                 style={{ borderColor: "var(--red)", color: "var(--bg)", background: "var(--red)" }}
@@ -127,11 +126,35 @@ export default function CaseStudyOverlay({
                 Live Demo ↗
               </a>
             )}
+            {project.video && (
+              <a
+                href={project.video}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="WATCH ↗"
+                className="font-mono text-xs tracking-[.06em] px-7 py-4 border hover:border-[var(--red)] hover:text-[var(--bg)] transition-colors"
+                style={{ borderColor: "#3A3330", color: "#C9C2B9" }}
+              >
+                Demo Video ↗
+              </a>
+            )}
+            {project.apk && (
+              <a
+                href={project.apk}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="SAVE"
+                className="font-mono text-xs tracking-[.06em] px-7 py-4 border hover:border-[var(--red)] hover:text-[var(--bg)] transition-colors"
+                style={{ borderColor: "#3A3330", color: "#C9C2B9" }}
+              >
+                Android APK ↓
+              </a>
+            )}
             {project.github && (
               <a
                 href={project.github}
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 data-cursor="OPEN ↗"
                 className="font-mono text-xs tracking-[.06em] px-7 py-4 border hover:text-[var(--bg)]"
                 style={{ borderColor: "#3A3330", color: "#C9C2B9" }}
@@ -140,9 +163,9 @@ export default function CaseStudyOverlay({
               </a>
             )}
             <a
-              href="https://github.com/Affan-cybersecuritist"
+              href={site.github}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               data-cursor="OPEN ↗"
               className="font-mono text-xs tracking-[.06em] px-7 py-4 border hover:text-[var(--bg)]"
               style={{ borderColor: "#3A3330", color: "#C9C2B9" }}

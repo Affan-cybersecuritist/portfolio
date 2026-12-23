@@ -34,9 +34,9 @@ export default function Arsenal() {
     <section id="arsenal" className="py-[100px] md:py-[150px]">
       <div className="wrap">
         <SectionHead
-          num="04 / ARSENAL"
+          num="ARSENAL"
           title={<>Tools, grouped by <em className="text-[var(--red)] not-italic">where they earned their place.</em></>}
-          sub="Every entry here has shipped in one of the five systems above."
+          sub="Each one is matched to the project or course where I used it."
         />
         <Reveal as="div" delay={0.05}>
           <div className="grid lg:grid-cols-[1fr_320px] gap-10 md:gap-16 items-start mt-8">
@@ -45,7 +45,7 @@ export default function Arsenal() {
             <div ref={containerRef} className="flex flex-col gap-6 md:gap-10">
               {arsenal.map((g) => (
                 <div key={g.group} className="border-b border-[var(--line)] pb-8 last:border-0">
-                  <h3 className="font-mono text-[11px] text-[var(--red)] tracking-[.2em] mb-5 font-bold uppercase">{g.group}</h3>
+                  <h3 className="font-mono text-[11px] text-[var(--ink)] tracking-[.2em] mb-5 font-bold uppercase">{g.group}</h3>
                   <div className="flex flex-wrap gap-2.5 md:gap-3">
                     {g.items.map((item) => (
                       <button

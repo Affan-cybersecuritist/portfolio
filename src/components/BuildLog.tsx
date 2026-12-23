@@ -9,7 +9,7 @@ export default function BuildLog() {
     <section id="buildlog" className="py-[100px] md:py-[150px] bg-[var(--bg)] text-[var(--ink)] border-none">
       <div className="wrap">
         <SectionHead
-          num="06 / BUILD LOG"
+          num="BUILD LOG"
           title={<>Still <em className="text-[var(--red)] not-italic">shipping.</em></>}
           sub="Public repositories & open source tools. No mockups."
         />
@@ -26,24 +26,24 @@ export default function BuildLog() {
             >
               
               {/* Background Flash Effect (Slides up on hover) */}
-              <div className="absolute inset-0 bg-[var(--red)] translate-y-[101%] group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] z-0" />
+              <div className="absolute inset-0 bg-[var(--red)] translate-y-[101%] group-hover:translate-y-0 transition-transform duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] z-0" />
 
-              <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6 md:gap-16 w-full">
+              <div className="relative z-10 flex flex-col md:flex-row md:items-center gap-6 md:gap-10 w-full">
                 
-                {/* Identifier */}
-                <div className="font-mono text-[10px] text-[var(--ink-muted)] group-hover:text-white transition-colors duration-300 w-[120px] tracking-[.2em] uppercase shrink-0">
-                  SYS // 0{i+1}
+                {/* Category & Stack */}
+                <div className="font-mono text-[10px] text-[var(--ink-muted)] group-hover:text-white transition-colors duration-200 md:w-[190px] tracking-[.12em] uppercase shrink-0">
+                  {p.category}
                   <br />
-                  <span className="text-[var(--red)] group-hover:text-white opacity-80 mt-2 inline-block">[{p.tech}]</span>
+                  <span className="text-[var(--ink-faint)] group-hover:text-white mt-2 inline-block">{p.tech}</span>
                 </div>
 
                 {/* Massive Title */}
-                <h3 className="font-display font-bold text-3xl md:text-5xl uppercase tracking-tight text-[var(--ink)] group-hover:text-white transition-colors duration-300 flex-1 m-0">
+                <h3 className="font-display font-bold text-3xl md:text-5xl uppercase tracking-tight text-[var(--ink)] group-hover:text-white transition-colors duration-200 md:flex-1 m-0 min-w-0">
                   {p.title}
                 </h3>
 
                 {/* Description */}
-                <div className="font-mono text-[12px] text-[var(--ink)] group-hover:text-[#FAF8F5] transition-colors duration-300 max-w-[40ch] opacity-80 group-hover:opacity-100">
+                <div className="font-mono text-[12px] leading-relaxed text-[var(--ink)] group-hover:text-[#FAF8F5] transition-colors duration-200 md:w-[34ch] shrink-0 opacity-85 group-hover:opacity-100">
                   {p.desc}
                 </div>
 
@@ -64,7 +64,7 @@ export default function BuildLog() {
             rel="noopener noreferrer"
             className="group relative px-10 py-5 bg-[var(--ink)] text-[var(--bg)] font-mono text-[11px] tracking-[.2em] uppercase overflow-hidden inline-flex items-center gap-4 hover:shadow-[0_10px_30px_rgba(215,38,61,0.3)] transition-shadow duration-500"
           >
-            <span className="relative z-10">Access Full Registry // 19 Repos</span>
+            <span className="relative z-10">View All 22 Repositories on GitHub ↗</span>
             <div className="absolute inset-0 bg-[var(--red)] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out z-0" />
           </a>
         </Reveal>

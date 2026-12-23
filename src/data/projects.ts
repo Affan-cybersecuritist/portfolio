@@ -13,27 +13,69 @@ export type Project = {
   blocks: CaseBlock[];
   github?: string;
   demo?: string;
+  video?: string;
+  apk?: string;
   /** position on the constellation map, percentage of container */
   pos: { x: number; y: number };
 };
 
 export const projects: Project[] = [
   {
+    id: "th",
+    code: "TH",
+    flagship: true,
+    title: "Thehro",
+    category: "FinTech Security · Android & Web",
+    value: "Holds a risky UPI payment while a scam call is still on — and starts the cooling wait only after you hang up.",
+    tags: ["Kotlin", "Jetpack Compose", "JavaScript", "Supabase", "AES-GCM", "HMAC"],
+    metrics: [
+      { num: "25+", label: "UPI & bank apps guarded" },
+      { num: "30 min", label: "Post-call cooling hold" },
+    ],
+    blocks: [
+      {
+        heading: "Problem",
+        body: "India recorded 28.15 lakh cyber fraud cases in 2025 with ₹22,495 crore lost (Ministry of Home Affairs data, Feb 2026). “Digital arrest”, fake courier, and KYC scams all follow the same playbook: keep the victim on a live call and talk them past fixed timers and one-off warnings.",
+      },
+      {
+        heading: "Context",
+        body: "Built for iQOO Builders Cup, India Edition 2026 (FinTech and Commerce) — shipped as a signed Android APK (Android 10+) plus a companion web app with a one-minute guided demo and WhatsApp-Web-style phone pairing.",
+      },
+      {
+        heading: "Architecture",
+        body: "Correlates phone and WhatsApp call state, SMS and WhatsApp notification previews, payment links, and scanned QRs into one live call story on-device. Places a stop screen over 25 UPI, bank, and money apps during or within 30 minutes of an unknown or reported call, holds high-risk instructions without debiting funds, starts a 30-minute wait (60 minutes from ₹50,000) only after hang-up, and resets the clock if the caller calls back. Also catches swapped shop QRs and “scan to receive” QRs.",
+      },
+      {
+        heading: "Key decisions",
+        body: "Rules decide every payment offline and are unit-tested across both Kotlin and JavaScript. AI (Supabase Edge Function → OpenRouter/Gemini/Groq, answering in English, Hindi, or Tamil) is strictly a second opinion on ambiguous messages and can only add a warning, never remove one. A trusted person can release a held payment early using a 6-digit HMAC code (RFC 4226 style) generated on their device. Web pairing encrypts calls and warnings client-side with AES-GCM so the server only ever stores ciphertext.",
+      },
+      {
+        heading: "Testing & limits",
+        body: "Tested live on two physical phones (Honor Android 13 and Motorola Android 15) plus automated emulator runs on every push; GitHub Actions builds and signs thehro.apk with a persistent release key. Limitations are disclosed plainly: it cannot block another UPI app directly (it overlays a stop screen via Usage Access and Display Over Other Apps), and its secondary message model scores 98.5% on held-out source data vs 77% on unseen Indian-style messages.",
+      },
+    ],
+    github: "https://github.com/Affan-cybersecuritist/thehro",
+    demo: "https://affan-cybersecuritist.github.io/thehro/",
+    video: "https://drive.google.com/file/d/1L1IBjzM08UuYPnntEOulikQp78IsZYq9/view",
+    apk: "https://github.com/Affan-cybersecuritist/thehro/releases/latest/download/thehro.apk",
+    pos: { x: 25, y: 40 },
+  },
+  {
     id: "ra",
     code: "RA",
-    flagship: true,
+    flagship: false,
     title: "Risk Autopsy",
     category: "Fraud & Risk · AI",
     value: "Doesn't just flag fraud — proves a new risk policy is safer and cheaper than the one live today, before it ships.",
     tags: ["Python", "scikit-learn", "FastAPI", "React", "Groq"],
     metrics: [
-      { num: "98.2%", label: "Precision, 10-seed adversarial average" },
+      { num: "98.2%", label: "Precision, 10-seed adversarial avg" },
       { num: "8", label: "Automated gates per policy change" },
     ],
     blocks: [
       {
         heading: "Problem",
-        body: "A fraud model answers \"is this transaction fraud-\" It doesn't answer the harder question a risk team actually needs before shipping a change: is this new policy safer and cheaper than the one already running in production-",
+        body: "A fraud model answers “is this transaction fraud?” It doesn't answer the harder question a risk team actually needs before shipping a change: is this new policy safer and cheaper than the one already running in production?",
       },
       {
         heading: "Context",
@@ -54,7 +96,7 @@ export const projects: Project[] = [
     ],
     github: "https://github.com/Affan-cybersecuritist/Risk-Autopsy",
     demo: "https://risk-autopsy.onrender.com",
-    pos: { x: 25, y: 40 },
+    pos: { x: 58, y: 14 },
   },
   {
     id: "ng",
@@ -62,11 +104,11 @@ export const projects: Project[] = [
     flagship: false,
     title: "Network Guardian",
     category: "Network Security · AI",
-    value: "An anomaly-based intrusion detector that explains its own alerts.",
-    tags: ["Python", "Isolation Forest", "Scapy", "SHAP", "AbuseIPDB"],
+    value: "An anomaly-based intrusion detector that streams live traffic and explains its own alerts.",
+    tags: ["Python", "Isolation Forest", "Scapy", "SHAP", "FastAPI", "AbuseIPDB"],
     metrics: [
-      { num: "94.3%", label: "ROC-AUC" },
-      { num: "71.2%", label: "Detection on held-out attacks" },
+      { num: "94.3%", label: "ROC-AUC · 97.5% precision" },
+      { num: "71.2%", label: "Detection on unseen attacks" },
     ],
     blocks: [
       {
@@ -75,23 +117,24 @@ export const projects: Project[] = [
       },
       {
         heading: "Context",
-        body: "The problem statement was originally scoped for a Smart India Hackathon (NTRO) track on network anomaly detection. It was built independently afterward as a personal project — not submitted as a competition entry.",
+        body: "The problem statement was originally scoped for a Smart India Hackathon (NTRO) track on network anomaly detection. Built independently afterward as a full-stack personal project with Docker deployment.",
       },
       {
         heading: "Architecture",
-        body: "An Isolation Forest model trains on benign traffic only, learning what “normal” looks like instead of memorizing known signatures. Live traffic is captured with Scapy, a lightweight WAF layer screens for injection/XSS, and flagged IPs are cross-checked against AbuseIPDB.",
+        body: "An Isolation Forest model trains on benign traffic only, learning what “normal” looks like instead of memorizing known signatures. Real-time capture runs via Scapy AsyncSniffer over WebSockets (/ws/live), alongside pcap/pcapng upload, a WAF layer for injection/XSS, AbuseIPDB threat-intel lookup, SQLite alert persistence, and an engineered auth_bruteforce_score (rolling 60-second window catching throttled SSH/FTP/Telnet guessing, force-flagged at ≥ 15 attempts).",
       },
       {
         heading: "Explainability",
-        body: "Every alert carries a SHAP explanation of which traffic features drove the score — the difference between “this is suspicious” and “this is suspicious because of X, Y, Z.”",
+        body: "Every alert carries a SHAP (TreeExplainer) attribution of which traffic features drove the score — the difference between “this is suspicious” and “this is suspicious because of X, Y, Z.” Flow vs host/content feature constraints are explicitly disclosed in every API response.",
       },
       {
         heading: "Result",
-        body: "94.3% ROC-AUC on the trained model, with a 71.2% detection rate on attack samples never seen during training — the harder, more honest number.",
+        body: "0.943 ROC-AUC and 97.5% precision (67.3% recall) on the NSL-KDD held-out test set, with a 71.2% detection rate on completely unseen attack types — the harder, more honest number.",
       },
     ],
     github: "https://github.com/Affan-cybersecuritist/network-guardian",
-    pos: { x: 58, y: 14 },
+    demo: "https://network-guardian-2.onrender.com/",
+    pos: { x: 82, y: 42 },
   },
   {
     id: "ci",
@@ -99,8 +142,8 @@ export const projects: Project[] = [
     flagship: false,
     title: "Compliance Intelligence",
     category: "GRC · AI",
-    value: "An AI auditor that never asserts a verdict without citing the document behind it.",
-    tags: ["FastAPI", "RAG", "Ollama", "Claude API"],
+    value: "An AI auditor that never asserts a verdict without citing the exact policy sentence behind it.",
+    tags: ["FastAPI", "RAG", "Ollama", "Embeddings", "SQLite", "Claude API"],
     metrics: [
       { num: "93", label: "ISO 27001:2022 controls" },
       { num: "25", label: "DPDP Act 2023 controls" },
@@ -112,43 +155,14 @@ export const projects: Project[] = [
       },
       {
         heading: "Architecture",
-        body: "A FastAPI backend runs a RAG pipeline over uploaded policy documents using Ollama or the Claude API, checking against 93 ISO 27001:2022 controls and 25 DPDP Act 2023 controls.",
+        body: "A FastAPI backend runs dual retrieval (TF-IDF or all-MiniLM-L6-v2 sentence-transformer embeddings) over PDF/DOCX/TXT policy documents using local Ollama (Llama 3.2) by default or opt-in Claude API. Audits against 93 ISO 27001:2022 Annex A controls and 25 DPDP Act 2023/Rules 2025 controls, with SQLite-backed run history and a dedicated DPDP gap view showing what an ISO-only program misses.",
       },
       {
         heading: "The key decision",
-        body: "Every verdict is source-grounded — tied to the exact document excerpt that justifies it, not a bare pass/fail. That's the difference between trusting the model and being able to verify it.",
+        body: "Code-level anti-hallucination guardrail: if the model's quoted evidence doesn't appear verbatim in the retrieved policy text, the verdict is automatically forced to Missing. Every Met or Partially Met claim is tied to verifiable source text, never a bare guess.",
       },
     ],
     github: "https://github.com/Affan-cybersecuritist/compliance-intelligence",
-    pos: { x: 82, y: 42 },
-  },
-  {
-    id: "aj",
-    code: "AJ",
-    flagship: false,
-    title: "AJENSIKS",
-    category: "Application Security · AI Agents",
-    value: "A 4-agent pipeline that writes code, tests it, attacks it, and patches it — in a closed loop.",
-    tags: ["Python", "FastAPI", "LLM Agents", "Bandit", "Pytest"],
-    metrics: [
-      { num: "4", label: "Autonomous agents" },
-      { num: "3", label: "CWE classes auto-remediated" },
-    ],
-    blocks: [
-      {
-        heading: "Problem",
-        body: "Security review — SAST scanning, test coverage, remediation — is manual and slow relative to how fast code ships.",
-      },
-      {
-        heading: "Architecture",
-        body: "Four agents run in sequence: Coder generates the implementation, Tester runs Pytest QA, Hacker performs Bandit-based static analysis, and Patcher writes the fix — orchestrated through FastAPI.",
-      },
-      {
-        heading: "Results",
-        body: "Automated remediation against CWE-95 (code injection), CWE-89 (SQL injection), and CWE-22 (path traversal). Reports map to OWASP Top 10, SOC 2, ISO 27001, and NIST SP 800-53.",
-      },
-    ],
-    github: "https://github.com/Affan-cybersecuritist/AJENSIKS",
     pos: { x: 58, y: 76 },
   },
   {
@@ -174,7 +188,7 @@ export const projects: Project[] = [
         body: "Fully offline — no external API calls. For a bank auditing its own database config, sending that config to a third-party API is itself a security problem.",
       },
     ],
-    github: "https://github.com/Affan-cybersecuritist/ZeroTrustUs---Frontend",
+    github: "https://github.com/Affan-cybersecuritist/ZeroTrustUs---Frontends",
     pos: { x: 20, y: 80 },
   },
 ];
@@ -193,50 +207,55 @@ export const arsenal: ArsenalGroup[] = [
       { name: "Scapy", used: "Network Guardian" },
       { name: "IDS / WAF design", used: "Network Guardian" },
       { name: "AbuseIPDB threat intel", used: "Network Guardian" },
-      { name: "TCP/IP / DNS / HTTP / Firewalls", used: "Network Guardian" },
+      { name: "TCP/IP / DNS / HTTP / Firewalls", used: "Network Guardian, CyberOps Associate" },
       { name: "Ethical Hacking & Pen-Testing", used: "CappricioSec certification" },
     ],
   },
   {
-    group: "Application Security",
+    group: "Application & Mobile Security",
     items: [
+      { name: "Android Call/SMS/Overlay Security", used: "Thehro" },
+      { name: "AES-GCM & HMAC (RFC 4226)", used: "Thehro, Phantasm" },
       { name: "Bandit (SAST)", used: "AJENSIKS" },
       { name: "OWASP Top 10 mapping", used: "AJENSIKS" },
       { name: "CWE remediation (95 / 89 / 22)", used: "AJENSIKS" },
-      { name: "Pytest", used: "AJENSIKS" },
+      { name: "Pytest", used: "AJENSIKS, Jarvis" },
     ],
   },
   {
     group: "AI, ML & Agents",
     items: [
       { name: "Isolation Forest", used: "Network Guardian" },
-      { name: "SHAP", used: "Network Guardian" },
-      { name: "scikit-learn / XGBoost", used: "Network Guardian, Risk Autopsy" },
+      { name: "SHAP (TreeExplainer)", used: "Network Guardian" },
+      { name: "scikit-learn", used: "Network Guardian, Risk Autopsy, Thehro" },
       { name: "Adversarial hardening & off-policy eval", used: "Risk Autopsy" },
-      { name: "Groq", used: "Risk Autopsy" },
+      { name: "Groq & Prompt Guard 2", used: "Thehro, Risk Autopsy, Jarvis" },
       { name: "LangChain SQL agents", used: "ZeroTrustUs" },
-      { name: "Ollama / Llama 3.2", used: "ZeroTrustUs, Compliance Intelligence" },
-      { name: "RAG pipelines", used: "Compliance Intelligence" },
+      { name: "Ollama / Llama 3.2", used: "ZeroTrustUs, Compliance Intelligence, Jarvis" },
+      { name: "RAG & Embeddings", used: "Compliance Intelligence" },
+      { name: "Agent Governance & Detonation", used: "Jarvis" },
     ],
   },
   {
     group: "GRC & Compliance",
     items: [
-      { name: "ISO 27001:2022", used: "Compliance Intelligence, AJENSIKS" },
-      { name: "DPDP Act 2023", used: "Compliance Intelligence" },
+      { name: "ISO 27001:2022", used: "Compliance Intelligence, AJENSIKS, Jarvis" },
+      { name: "DPDP Act 2023 / Rules 2025", used: "Compliance Intelligence" },
       { name: "SOC 2", used: "AJENSIKS" },
-      { name: "NIST SP 800-53", used: "AJENSIKS" },
+      { name: "NIST SP 800-53 / CSF 2.0", used: "AJENSIKS, Jarvis" },
       { name: "Zero Trust Architecture", used: "ZeroTrustUs" },
     ],
   },
   {
     group: "Engineering",
     items: [
-      { name: "Python", used: "Risk Autopsy, Network Guardian, AJENSIKS, Compliance Intelligence" },
-      { name: "FastAPI", used: "Risk Autopsy, AJENSIKS, Compliance Intelligence" },
+      { name: "Kotlin / Jetpack Compose", used: "Thehro" },
+      { name: "Python", used: "Risk Autopsy, Network Guardian, Compliance Intelligence, Jarvis" },
+      { name: "FastAPI / WebSockets", used: "Risk Autopsy, Network Guardian, Compliance Intelligence" },
       { name: "TypeScript / Next.js / React", used: "Risk Autopsy, ZeroTrustUs" },
-      { name: "SQL", used: "ZeroTrustUs" },
-      { name: "Docker", used: "General deployment" },
+      { name: "Supabase / SQLite / SQL", used: "Thehro, Network Guardian, Compliance Intelligence, Phantasm" },
+      { name: "Java", used: "Phantasm" },
+      { name: "Docker / GitHub Actions", used: "Thehro, Network Guardian" },
       { name: "Linux", used: "General environment" },
       { name: "Git / GitHub", used: "All projects" },
     ],
@@ -277,48 +296,71 @@ export const timeline: TimelineItem[] = [
 export type Certification = { year: string; name: string; issuer: string; link?: string };
 
 export const certifications: Certification[] = [
+  { year: "2026", name: "CyberOps Associate", issuer: "Cisco Networking Academy", link: "/certs/cisco_cyberops_associate.pdf" },
+  { year: "2026", name: "Introduction to Internet of Things (Elite · 71%)", issuer: "NPTEL · IIT Kharagpur", link: "/certs/nptel_iot.pdf" },
   { year: "2026", name: "AWS Cloud Practitioner Essentials", issuer: "AWS Training & Certification", link: "/certs/aws_cloud_practitioner.pdf" },
-  { year: "2026", name: "Certified Ethical Hacking & Pen-Testing Bootcamp", issuer: "CappricioSec University", link: "/certs/cappriciosec_ceh.pdf" },
-  { year: "2025", name: "Foundations of Cybersecurity", issuer: "Google", link: "/certs/google_cybersecurity.pdf" },
-  { year: "2025", name: "Python Essentials 1", issuer: "Cisco", link: "/certs/cisco_python.pdf" },
+  { year: "2026", name: "Certified Ethical Hacking & Pen-Testing Bootcamp Course", issuer: "CappricioSec University", link: "/certs/cappriciosec_ceh.pdf" },
+  { year: "2025", name: "Foundations of Cybersecurity", issuer: "Google (Coursera)", link: "/certs/google_cybersecurity.pdf" },
+  { year: "2025", name: "Python Essentials 1", issuer: "Cisco Networking Academy", link: "/certs/cisco_python.pdf" },
 ];
 
 export const otherProjects = [
+  {
+    title: "JARVIS",
+    category: "Agent Security & Governance",
+    desc: "Security-first personal AI assistant with origin rules, SHA-256 hash-chained audit logs, a static skill detonation lab, and ISO 27001 / NIST CSF control mapping.",
+    github: "https://github.com/Affan-cybersecuritist/Jarvis",
+    tech: "Python, Pipecat, Groq",
+  },
+  {
+    title: "PHANTASM",
+    category: "Runtime Bytecode Security",
+    desc: "Java app that encrypts its compiled bytecode with AES-256-GCM in SQLite and decrypts/loads it purely in RAM via a custom ClassLoader with SHA-256 integrity and heap scrubbing.",
+    github: "https://github.com/Affan-cybersecuritist/phantasm",
+    tech: "Java, AES-256-GCM, SQLite",
+  },
+  {
+    title: "AJENSIKS",
+    category: "Application Security · AI Agents",
+    desc: "4-agent DevSecOps swarm (Coder, Tester, Hacker, Patcher) that writes, tests, Bandit-scans, and auto-remediates CWE-95/89/22 vulnerabilities in a closed loop.",
+    github: "https://github.com/Affan-cybersecuritist/AJENSIKS",
+    tech: "Python, FastAPI, Bandit",
+  },
   {
     title: "CIVICVERSE",
     category: "Smart City Blockchain",
     desc: "A decentralized grievance registration portal preventing data tampering in municipal complaints.",
     github: "https://github.com/Affan-cybersecuritist/Civicverse",
-    tech: "Blockchain, Next.js"
+    tech: "Blockchain, Next.js",
   },
   {
     title: "DEGENT",
     category: "LLM Agent Arena",
     desc: "Debate-With-Agent: A framework where autonomous agents argue claims and a neutral moderator scores them.",
     github: "https://github.com/Affan-cybersecuritist/DEGENT---Debate-With-Agent",
-    tech: "LLMs, Langchain"
+    tech: "LLMs, LangChain",
   },
   {
     title: "RXSETU",
     category: "Healthcare AI App",
     desc: "AI-powered mobile app concept organizing prescriptions and tracking medication adherence with doctor visibility.",
     github: "https://github.com/Affan-cybersecuritist/RxSetu",
-    tech: "Mobile, AI"
+    tech: "Mobile, AI",
   },
   {
     title: "SAHAYAK SCORE",
     category: "Predictive Analytics",
     desc: "Digital Financial Twin providing AI-driven cash flow prediction and credit scoring for rural enterprises.",
     github: "https://github.com/Affan-cybersecuritist/Sahayak-Score-The-Digital-Financial-Twin-of-Every-Rural-Enterprise",
-    tech: "Machine Learning"
+    tech: "Machine Learning",
   },
   {
     title: "SHADOW AUDIT",
     category: "Automated Compliance",
     desc: "LangChain SQL Agent system using local Ollama to autonomously query and audit database configurations against baselines.",
     github: "https://github.com/Affan-cybersecuritist/Shadow-Audit---Affan",
-    tech: "FastAPI, Llama 3.2"
-  }
+    tech: "FastAPI, Llama 3.2",
+  },
 ];
 
 export const site = {

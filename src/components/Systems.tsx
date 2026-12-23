@@ -45,7 +45,7 @@ export default function Systems() {
     <section id="systems" className="py-[100px] md:py-[150px] overflow-visible">
       <div className="wrap">
         <SectionHead
-          num="02 / SYSTEMS"
+          num="SYSTEMS"
           title={<>Five systems, <em className="text-[var(--red)] not-italic">one way of thinking.</em></>}
           sub="Every card below is a shipped project — code, category, and its headline result. Open one for the full case study."
         />
@@ -67,21 +67,20 @@ export default function Systems() {
 
         {/* Mobile list */}
         <div className="md:hidden flex flex-col gap-px mt-5" style={{ background: "var(--line)" }}>
-          {projects.map((p, i) => (
+          {projects.map((p) => (
             <button
               key={p.id}
               onClick={() => setOpenId(p.id)}
               className="flex justify-between items-center gap-4 px-5 py-5 text-left active:bg-[var(--panel)] transition-colors"
               style={{ background: "var(--bg)" }}
             >
-              <span className="font-mono text-xs text-[var(--ink-faint)] pt-1">{String(i + 1).padStart(2, "0")}</span>
               <span className="flex-1">
                 <span className="font-mono text-[11px] text-[var(--ink-faint)]">
-                  {p.code} / {p.category}
+                  {p.category}
                 </span>
                 <div className="font-display font-bold text-xl uppercase mt-1">{p.title}</div>
                 {p.metrics[0] && (
-                  <div className="font-mono text-[11px] mt-1.5" style={{ color: "var(--red)" }}>
+                  <div className="font-mono text-[11px] mt-1.5" style={{ color: "var(--ink-muted)" }}>
                     <b>{p.metrics[0].num}</b> {p.metrics[0].label}
                   </div>
                 )}
@@ -131,10 +130,10 @@ function BentoCard({ project: p, onOpen, large = false }: { project: Project; on
       />
 
       <div className="relative z-10 flex items-start justify-between w-full">
-        <div>
-          <div className="font-mono text-[10px] tracking-[.08em] mb-4 flex items-center gap-3">
+        <div className="flex-1 cursor-pointer" onClick={onOpen}>
+          <div className="font-mono text-[10px] tracking-[.08em] mb-4 flex items-center gap-3 flex-wrap">
             <span style={{ color: "var(--ink-faint)" }}>
-              {p.code} / {p.category}
+              {p.category}
             </span>
             {p.flagship && (
               <span className="text-[var(--red)] bg-[rgba(215,38,61,0.1)] px-2 py-0.5 rounded-full flex items-center gap-1.5">
@@ -142,9 +141,15 @@ function BentoCard({ project: p, onOpen, large = false }: { project: Project; on
                 FLAGSHIP
               </span>
             )}
+            {p.demo && (
+              <span className="text-[#1f7a3e] bg-[rgba(31,122,62,0.09)] px-2 py-0.5 rounded-full flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 bg-[#1f7a3e] rounded-full" />
+                LIVE
+              </span>
+            )}
           </div>
           <h3 
-            className={`font-display font-bold uppercase leading-[1.05] mb-3 ${large ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl'}`}
+            className={`font-display font-bold uppercase leading-[1.05] mb-3 group-hover:text-[var(--red)] transition-colors ${large ? 'text-4xl md:text-5xl' : 'text-2xl md:text-3xl'}`}
           >
             {p.title}
           </h3>
@@ -153,13 +158,31 @@ function BentoCard({ project: p, onOpen, large = false }: { project: Project; on
           </p>
         </div>
         
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 shrink-0 ml-4">
+          {/* Live Demo Button directly on the card */}
+          {p.demo && (
+            <a
+              href={p.demo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Live demo for ${p.title}`}
+              className="w-10 h-10 rounded-full border border-[var(--line)] flex items-center justify-center hover:bg-[#1f7a3e] hover:border-[#1f7a3e] hover:text-white transition-colors duration-300 relative group/demo z-20"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span className="absolute -top-8 right-0 font-mono text-[9px] bg-[#1f7a3e] text-white px-2 py-1 rounded opacity-0 group-hover/demo:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Live Demo</span>
+            </a>
+          )}
+
           {/* GitHub Link Button directly on the card */}
           {p.github && (
             <a 
               href={p.github} 
               target="_blank" 
-              rel="noopener"
+              rel="noopener noreferrer"
               aria-label={`GitHub repo for ${p.title}`}
               className="w-10 h-10 rounded-full border border-[var(--line)] flex items-center justify-center hover:bg-[var(--ink)] hover:border-[var(--ink)] hover:text-[var(--bg)] transition-colors duration-300 relative group/git z-20"
             >
@@ -181,11 +204,11 @@ function BentoCard({ project: p, onOpen, large = false }: { project: Project; on
         </div>
       </div>
 
-      <div className="relative z-10 mt-8 pt-6 border-t border-[var(--line)] w-full flex items-end justify-between">
-        <div className="flex gap-8">
+      <div className="relative z-10 mt-8 pt-6 border-t border-[var(--line)] w-full flex flex-wrap gap-x-6 gap-y-4 items-end justify-between">
+        <div className="flex flex-wrap gap-8 min-w-0">
           {p.metrics.slice(0, large ? 2 : 1).map((m, i) => (
             <div key={i}>
-              <div className="font-display font-extrabold text-2xl md:text-3xl mb-1" style={{ color: p.flagship ? "var(--red)" : "var(--ink)" }}>
+              <div className="font-display font-extrabold text-2xl md:text-3xl mb-1" style={{ color: p.flagship && i === 0 ? "var(--red)" : "var(--ink)" }}>
                 {m.num}
               </div>
               <div className="font-mono text-[9px] uppercase tracking-[.08em] text-[var(--ink-faint)]">
@@ -195,14 +218,14 @@ function BentoCard({ project: p, onOpen, large = false }: { project: Project; on
           ))}
         </div>
         
-        <div className="hidden md:flex gap-2">
+        <div className="hidden md:flex flex-wrap gap-2 shrink-0 justify-end">
            {p.tags.slice(0, 3).map((tag, i) => (
-             <span key={i} className="font-mono text-[9px] px-2 py-1 bg-[rgba(20,17,16,0.04)] text-[var(--ink-muted)]">
+             <span key={i} className="font-mono text-[9px] px-2 py-1 bg-[rgba(20,17,16,0.04)] text-[var(--ink-muted)] whitespace-nowrap">
                {tag}
              </span>
            ))}
            {p.tags.length > 3 && (
-             <span className="font-mono text-[9px] px-2 py-1 bg-[rgba(20,17,16,0.04)] text-[var(--ink-muted)]">
+             <span className="font-mono text-[9px] px-2 py-1 bg-[rgba(20,17,16,0.04)] text-[var(--ink-muted)] whitespace-nowrap">
                +{p.tags.length - 3}
              </span>
            )}

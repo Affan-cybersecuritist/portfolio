@@ -94,7 +94,7 @@ export default function SecurityLab() {
 
       <div className="wrap relative z-20">
         <SectionHead
-          num="03 / SECURITY LAB"
+          num="SECURITY LAB"
           title={<>See the <em className="text-[var(--red)] not-italic">detection logic</em> think.</>}
           sub="Adjust the traffic features. Watch the anomaly score move."
         />
@@ -171,7 +171,7 @@ export default function SecurityLab() {
                  </span>
               </div>
               <div className="font-mono text-[9px] text-[#9B948C] tracking-widest opacity-60">
-                 NET.GUARDIAN // v2.0.4
+                 NETWORK GUARDIAN · SIMULATION
               </div>
             </div>
 

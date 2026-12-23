@@ -11,7 +11,7 @@ export default function Profile() {
       style={{ background: "var(--bg)", boxShadow: "0 -40px 80px rgba(0,0,0,.25)" }}
     >
       <div className="wrap">
-        <SectionHead num="01 / PROFILE" title={<>From theory to <em className="text-[var(--red)] not-italic">working systems.</em></>} />
+        <SectionHead num="PROFILE" title={<>From theory to <em className="text-[var(--red)] not-italic">working systems.</em></>} />
         <div className="grid md:grid-cols-[1.15fr_.85fr] gap-12 md:gap-20 items-start">
           <Reveal>
             <p

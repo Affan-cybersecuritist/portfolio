@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { timeline, certifications } from "@/data/projects";
@@ -9,6 +9,8 @@ import Reveal from "./Reveal";
 
 export default function Experience() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [pinnedCert, setPinnedCert] = useState<number | null>(null);
+  const [hoveredCert, setHoveredCert] = useState<number | null>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -114,6 +116,9 @@ export default function Experience() {
         
         {/* Cinematic Section Header */}
         <Reveal as="div" className="mb-32 md:mb-40 text-center flex flex-col items-center">
+           <div className="font-mono text-[11px] tracking-[.12em] uppercase text-[var(--red)] mb-4">
+             EXPERIENCE
+           </div>
            <h2 className="font-display font-black text-5xl md:text-[90px] leading-none uppercase tracking-tighter text-[var(--bg)]">
              The Journey
            </h2>
@@ -125,8 +130,8 @@ export default function Experience() {
         {/* Cinematic Central Timeline */}
         <div className="flex flex-col gap-12 md:gap-0 relative pb-10">
           
-          {/* Central Laser Line (Solid at bottom to connect to gate) */}
-          <div className="absolute left-[24px] md:left-1/2 md:-translate-x-1/2 top-0 bottom-[120px] w-[2px] bg-gradient-to-b from-transparent via-[var(--red)] to-[var(--red)] opacity-50 z-0" />
+          {/* Central Laser Line */}
+          <div className="absolute left-[24px] md:left-1/2 md:-translate-x-1/2 top-0 bottom-10 w-[2px] bg-gradient-to-b from-transparent via-[var(--red)] to-transparent opacity-50 z-0" />
 
           {timeline.map((t, i) => (
             <div key={i} className="dossier-card relative w-full flex flex-col md:flex-row items-start md:items-center justify-center min-h-[300px] pl-[60px] md:pl-0 z-10">
@@ -177,70 +182,90 @@ export default function Experience() {
 
             </div>
           ))}
-            
-            {/* CYBER GATE SEPARATOR (Perfectly Centered Column) */}
-            <div className="relative w-full flex flex-col items-start md:items-center justify-start mt-16 pl-[10px] md:pl-0 z-10">
-              <div className="relative z-10 px-8 py-6 border border-[#3A3330] bg-[#0A0707] flex flex-col items-center justify-center gap-4 group hover:border-[var(--red)] transition-all duration-500 shadow-[0_0_20px_rgba(0,0,0,0.8)] hover:shadow-[0_0_30px_rgba(215,38,61,0.2)] hover:scale-105">
-                <div className="w-3 h-3 bg-[var(--red)] shadow-[0_0_15px_var(--red)] animate-pulse rotate-45 group-hover:rotate-90 transition-transform duration-500" />
-                <span className="font-mono text-[10px] text-[#6A5A55] tracking-[.3em] uppercase group-hover:text-[var(--red)] transition-colors duration-500">
-                  SECURITY_CHECK // PASSED
-                </span>
-              </div>
-            </div>
-
           </div>
         </div>
         
-        {/* Deep-Space Certifications Display (Bento Grid) */}
+        {/* Certifications Display */}
         <div className="relative bg-[#050404] pb-[150px] flex flex-col items-center justify-center px-[5vw]">
         
         <div className="absolute inset-0 bg-gradient-to-b from-[#0A0707] via-transparent to-[#0A0707] z-10 pointer-events-none" />
         <div className="absolute inset-0 opacity-[0.05]" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)", backgroundSize: "40px 40px" }} />
 
         <div className="relative z-20 w-full max-w-[1000px]">
-          <div className="flex w-full h-[500px] md:h-[600px] gap-2 md:gap-4 overflow-hidden">
-            {certifications.map((c, i) => (
+          <div className="text-center mb-12">
+            <div className="font-mono text-[10px] tracking-[.3em] uppercase text-[var(--red)] mb-3">
+              CREDENTIALS
+            </div>
+            <h3 className="font-display font-black text-3xl md:text-5xl uppercase tracking-tight text-[#FAF8F5]">
+              Certifications
+            </h3>
+            <p className="font-mono text-[11px] text-[#9B948C] mt-3">
+              Hover or tap any panel to inspect and view the credential PDF.
+            </p>
+          </div>
+          <div className="flex w-full h-[460px] md:h-[540px] gap-2 md:gap-4 overflow-hidden">
+            {certifications.map((c, i) => {
+              const isPinned = pinnedCert === i;
+              const isOpen = isPinned || (hoveredCert === i && pinnedCert === null);
+              return (
               <div 
-                key={i} 
-                className="group relative flex-[1] hover:flex-[6] md:hover:flex-[8] transition-[flex] duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] border border-[#2A2422] bg-[#0A0707] overflow-hidden"
+                key={i}
+                onClick={() => setPinnedCert(isPinned ? null : i)}
+                onMouseEnter={() => setHoveredCert(i)}
+                onMouseLeave={() => setHoveredCert((prev) => (prev === i ? null : prev))}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setPinnedCert(isPinned ? null : i);
+                  }
+                }}
+                aria-expanded={isOpen}
+                className={`group relative transition-[flex] duration-700 ease-[cubic-bezier(0.25,1,0.5,1)] border bg-[#0A0707] overflow-hidden cursor-pointer ${
+                  isOpen ? "flex-[6] md:flex-[8] border-[var(--red)]" : "flex-[1] border-[#2A2422]"
+                }`}
               >
                 
                 {/* Base Grid Noise */}
-                <div className="absolute inset-0 opacity-[0.03] group-hover:opacity-[0.08] transition-opacity duration-700 pointer-events-none" style={{ backgroundImage: "radial-gradient(#FAF8F5 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
+                <div className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${isOpen ? "opacity-[0.08]" : "opacity-[0.03]"}`} style={{ backgroundImage: "radial-gradient(#FAF8F5 1px, transparent 1px)", backgroundSize: "20px 20px" }} />
                 
-                {/* Un-hovered Vertical Title */}
-                <div className="absolute inset-0 flex items-center justify-center transition-opacity duration-300 group-hover:opacity-0 pointer-events-none">
-                  <h4 className="font-mono text-[#6A5A55] text-[10px] tracking-[.3em] uppercase -rotate-90 whitespace-nowrap">
-                    CERT // 0{i+1}
+                {/* Collapsed Vertical Title */}
+                <div className={`absolute inset-0 flex items-center justify-center transition-opacity duration-300 pointer-events-none ${isOpen ? "opacity-0" : "opacity-100"}`}>
+                  <h4 className="font-mono text-[#9B948C] text-[10px] tracking-[.22em] uppercase -rotate-90 whitespace-nowrap">
+                    {c.issuer.split("·")[0].split("(")[0].trim()} · {c.year}
                   </h4>
                 </div>
 
-                {/* Hovered Content */}
-                <div className="absolute inset-0 p-8 md:p-12 flex flex-col justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-700 delay-150 pointer-events-none group-hover:pointer-events-auto min-w-[300px]">
+                {/* Expanded Content */}
+                <div className={`absolute inset-0 p-6 md:p-12 flex flex-col justify-between transition-opacity duration-500 min-w-[240px] md:min-w-[300px] ${
+                  isOpen ? "opacity-100 delay-150 pointer-events-auto" : "opacity-0 pointer-events-none"
+                }`}>
                   
-                  {/* Massive Background Index */}
-                  <div className="absolute -bottom-8 -right-8 font-display font-black text-[180px] md:text-[250px] text-[#110c0c] leading-none pointer-events-none transition-transform duration-1000 group-hover:scale-105 group-hover:-translate-x-4">
-                    0{i+1}
-                  </div>
-
                   <div className="relative z-10 flex justify-between items-start w-full">
-                    <div className="font-mono text-[#6A5A55] text-[10px] tracking-[.2em] border border-[#2A2422] px-3 py-1 uppercase">
-                      VERIFIED // {c.year}
+                    <div className="font-mono text-[#9B948C] text-[10px] tracking-[.2em] border border-[#2A2422] px-3 py-1 uppercase">
+                      {c.year}
                     </div>
-                    <div className="w-2 h-2 rounded-full bg-[var(--red)] shadow-[0_0_10px_var(--red)] animate-pulse" />
+                    <div className="w-2 h-2 rounded-full bg-[var(--red)] shadow-[0_0_10px_var(--red)]" />
                   </div>
 
                   <div className="relative z-10 mt-auto flex flex-col items-start">
-                    <h3 className="font-display font-bold text-3xl md:text-5xl uppercase tracking-tight text-[#FAF8F5] mb-4 max-w-[12ch] leading-[1.1]">
+                    <h3 className="font-display font-bold text-2xl md:text-4xl uppercase tracking-tight text-[#FAF8F5] mb-4 max-w-[18ch] leading-[1.12]">
                       {c.name}
                     </h3>
-                    <p className="font-mono text-[#9B948C] text-[12px] tracking-[.1em] uppercase mb-8">
+                    <p className="font-mono text-[#9B948C] text-[11px] md:text-[12px] tracking-[.1em] uppercase mb-8">
                       {c.issuer}
                     </p>
                     
                     {c.link && (
-                      <a href={withBasePath(c.link)} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] text-[var(--red)] border border-[var(--red)] px-6 py-3 uppercase tracking-widest hover:bg-[var(--red)] hover:text-[#050404] transition-colors cursor-pointer inline-flex items-center gap-3">
-                        VIEW_CREDENTIAL 
+                      <a
+                        href={withBasePath(c.link)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="font-mono text-[10px] text-[var(--red)] border border-[var(--red)] px-6 py-3 uppercase tracking-widest hover:bg-[var(--red)] hover:text-[#050404] transition-colors cursor-pointer inline-flex items-center gap-3"
+                      >
+                        View Certificate 
                         <span className="text-lg leading-none">↗</span>
                       </a>
                     )}
@@ -248,9 +273,10 @@ export default function Experience() {
                 </div>
 
                 {/* Laser Accent */}
-                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--red)] scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left" />
+                <div className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[var(--red)] transition-transform duration-700 origin-left ${isOpen ? "scale-x-100" : "scale-x-0"}`} />
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

@@ -35,8 +35,8 @@ export default function Contact() {
         
         <Reveal className="flex items-center gap-4 mb-8">
           <div className="w-3 h-3 bg-[var(--red)] rounded-full animate-pulse shadow-[0_0_15px_var(--red)]" />
-          <div className="font-mono text-[10px] tracking-[.3em] uppercase text-[var(--red)] font-bold">
-            07 // SECURE CHANNEL OPEN
+          <div className="font-mono text-[11px] tracking-[.16em] uppercase text-[var(--ink-muted)] font-bold">
+            CONTACT
           </div>
         </Reveal>
 
@@ -90,10 +90,10 @@ function ContactBar({ href, label, value }: { href: string; label: string; value
         </div>
         
         {/* Connection Trace Line */}
-        <div className="hidden md:block flex-1 h-[2px] mx-12 bg-transparent border-t-2 border-dashed border-[var(--ink)] opacity-20 group-hover:opacity-100 group-hover:border-[var(--red)] transition-all duration-500" />
+        <div className="hidden md:block flex-1 h-[2px] mx-8 bg-transparent border-t-2 border-dashed border-[var(--ink)] opacity-20 group-hover:opacity-100 group-hover:border-[var(--red)] transition-all duration-500" />
         
         {/* Decrypting Value */}
-        <div className="mt-6 md:mt-0 font-mono text-sm md:text-xl tracking-widest text-[var(--ink)] group-hover:text-[var(--bg)] transition-colors duration-300 flex items-center gap-6">
+        <div className="mt-6 md:mt-0 font-mono text-sm md:text-xl tracking-widest text-[var(--ink)] group-hover:text-[var(--bg)] transition-colors duration-300 flex items-center gap-6 shrink-0 whitespace-nowrap">
           <ScrambleText text={value} isHovered={isHovered} />
           <span className="text-3xl text-[var(--red)] group-hover:-rotate-45 transition-transform duration-500">→</span>
         </div>

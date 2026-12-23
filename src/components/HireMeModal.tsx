@@ -56,9 +56,9 @@ export default function HireMeModal() {
       id="hire-me-overlay"
       className="fixed inset-0 z-[9999] flex flex-col bg-[#050404]"
     >
-      <div className="h-20 border-b border-[#2a2220] flex items-center justify-between px-6 bg-[#0a0808]">
+      <div className="h-20 border-b border-[#2a2220] flex items-center justify-between gap-3 px-4 sm:px-6 bg-[#0a0808]">
         <div className="flex items-center gap-6">
-          <h2 className="font-display font-black text-2xl text-white uppercase tracking-tighter">MOHAMED AFFAN H</h2>
+          <h2 className="font-display font-black text-base sm:text-2xl text-white uppercase tracking-tighter">MOHAMED AFFAN H</h2>
           <div className="hidden md:flex gap-6 font-mono text-xs">
             <a href={`mailto:${site.email}`} data-cursor="EMAIL" className="text-gray-400 hover:text-[var(--red)] transition-colors flex items-center gap-2">
               <span className="w-1.5 h-1.5 bg-[var(--red)] rounded-full animate-pulse" /> EMAIL
@@ -69,10 +69,10 @@ export default function HireMeModal() {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <a href={withBasePath("/Mohamed_Affan_H_Resume.pdf")} download data-cursor="SAVE" className="hidden sm:block font-mono text-xs border border-[var(--red)] text-[var(--red)] px-4 py-2 hover:bg-[var(--red)] hover:text-white transition-all">
-            DOWNLOAD FULL PDF
+          <a href={withBasePath("/Mohamed_Affan_H_Resume.pdf")} download aria-label="Download resume PDF" data-cursor="SAVE" className="whitespace-nowrap font-mono text-xs border border-[var(--red)] text-[var(--red)] px-4 py-2 hover:bg-[var(--red)] hover:text-white transition-all">
+            <span className="hidden sm:inline">DOWNLOAD FULL </span>PDF<span className="sm:hidden"> ↓</span>
           </a>
-          <button onClick={close} data-cursor="CLOSE" className="w-10 h-10 flex items-center justify-center bg-[#2a2220] text-white hover:bg-[var(--red)] transition-colors">
+          <button onClick={close} aria-label="Close resume" data-cursor="CLOSE" className="w-10 h-10 flex items-center justify-center bg-[#2a2220] text-white hover:bg-[var(--red)] transition-colors">
             ✕
           </button>
         </div>

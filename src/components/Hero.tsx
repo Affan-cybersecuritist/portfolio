@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import { site, projects, flagshipProject } from "@/data/projects";
+import { site, projects } from "@/data/projects";
 import { getLenis } from "@/lib/useLenis";
 import { withBasePath } from "@/lib/basePath";
 import HeroSignal from "./HeroSignal";
@@ -11,7 +11,7 @@ import MatrixRain from "./MatrixRain";
 
 const STATS = [
   { num: String(projects.length).padStart(2, "0"), label: "Systems shipped" },
-  { num: flagshipProject.metrics[0]?.num ?? "", label: flagshipProject.metrics[0]?.label ?? "Flagship system" },
+  { num: "98.2%", label: "Risk Autopsy precision" },
   { num: "15+", label: "Hackathons entered" },
 ];
 

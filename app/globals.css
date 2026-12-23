@@ -36,6 +36,11 @@ body {
   cursor: default;
 }
 
+/* Off-screen slide-ins would otherwise widen the layout viewport on phones. */
+main {
+  overflow-x: clip;
+}
+
 body.touch,
 body.no-fine-pointer {
   cursor: auto;

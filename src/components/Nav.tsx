@@ -37,9 +37,14 @@ export default function Nav() {
       style={{ background: "rgba(20,17,16,.32)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
     >
       <div className="wrap flex items-center justify-between">
-        <div className="font-display font-bold text-[19px] tracking-tight transition-colors duration-300 hover:text-[var(--red)] cursor-pointer text-[var(--bg)]">
+        <a
+          href="#hero"
+          onClick={go("#hero")}
+          className="font-display font-bold text-[19px] tracking-tight transition-colors duration-300 hover:text-[var(--red)] cursor-pointer text-[var(--bg)]"
+          aria-label="Scroll to top"
+        >
           HMA
-        </div>
+        </a>
         <nav aria-label="Primary" className="hidden md:flex gap-[30px] items-center">
           {LINKS.map((l) => (
             <a
@@ -92,6 +97,16 @@ export default function Nav() {
               {l.label}
             </a>
           ))}
+          <button
+            onClick={() => {
+              setOpen(false);
+              document.dispatchEvent(new CustomEvent("open-hire-me"));
+            }}
+            className="font-mono text-[11px] font-bold tracking-[.1em] px-4 py-2 mt-1 text-center"
+            style={{ backgroundColor: "var(--red)", color: "var(--bg)" }}
+          >
+            HIRE ME / RESUME
+          </button>
         </nav>
       )}
     </header>
