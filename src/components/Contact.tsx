@@ -1,99 +1,51 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import ScrollTrigger from "gsap/ScrollTrigger";
+import { useEffect, useState } from "react";
 import { site } from "@/data/projects";
-import Reveal from "./Reveal";
 
+const WANTS = ["hire you", "build something with you", "ask you something"];
+
+/** One sentence for the visitor to finish. The blocks greet them, and the sentence becomes the email. */
 export default function Contact() {
-  const goodRef = useRef<HTMLElement>(null);
-
+  const [name, setName] = useState("");
+  const [shown, setShown] = useState("");
+  const [want, setWant] = useState(0);
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const el = goodRef.current;
-    if (reduced || !el) return;
+    const t = setTimeout(() => setShown(name.trim()), 350); // wait for a pause in typing before rebuilding
+    return () => clearTimeout(t);
+  }, [name]);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(t);
+  }, [copied]);
 
-    gsap.registerPlugin(ScrollTrigger);
-    gsap.set(el, { scale: 2.2, opacity: 0, transformOrigin: "left center" });
-    const tween = gsap.to(el, {
-      scale: 1,
-      opacity: 1,
-      duration: 0.9,
-      ease: "back.out(1.6)",
-      scrollTrigger: { trigger: el, start: "top 85%" },
-    });
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    };
-  }, []);
-
+  const who = name.trim();
+  const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${who || "Someone"} wants to ${WANTS[want]}`)}&body=${encodeURIComponent(`Hi Affan,\n\n${who ? `I am ${who}, and I` : "I"} want to ${WANTS[want]}.\n\n`)}`;
+  const long = shown.length > 7;
   return (
-    <section id="contact" className="pt-[100px] md:pt-[150px] pb-[100px] border-none bg-[var(--bg)] text-[var(--ink)]">
-      <div className="wrap">
-        
-        <Reveal className="flex items-center gap-4 mb-8">
-          <div className="w-3 h-3 bg-[var(--red)] rounded-full" />
-          <div className="font-mono text-[11px] tracking-[.16em] uppercase text-[var(--ink-muted)] font-bold">
-            CONTACT
+    <footer id="contact" data-bg="#8f1829" className="flex min-h-[100svh] flex-col justify-center overflow-hidden pb-14 pt-[92px]">
+      <div data-form={`text:${shown ? `Hi${long ? "\n" : " "}${shown}` : "Say hi"}`} data-grow={long ? 1.25 : 2.3} className="-my-[8svh] h-[42svh] w-full lg:my-0 lg:h-[36svh]" />
+      <div className="wrap mt-8 w-full lg:mt-10">
+        <h2 className="sr-only">Contact</h2>
+        <div className="font-display text-[29px] font-bold leading-[1.35] tracking-[-0.025em] md:text-[52px] md:leading-[1.3]">
+          <label>Hi Affan, I am <input value={name} onChange={(e) => setName(e.target.value.replace(/[^\p{L}\p{M} .'-]/gu, ""))} maxLength={12} autoComplete="given-name" spellCheck={false} aria-label="Your name" placeholder="your name" className="w-[7.2em] rounded-none border-0 border-b-[3px] border-white bg-transparent p-0 leading-[1.15] text-white placeholder:text-white/50" /></label>
+          <span> and I want to</span>
+          <div role="group" aria-label="What you want to do" className="mt-2 flex flex-wrap gap-2.5 md:mt-3 md:gap-3">
+            {WANTS.map((w, i) => (
+              <button key={w} onClick={() => setWant(i)} aria-pressed={i === want} className={`rounded-md px-4 py-1.5 text-[20px] leading-[1.3] transition-colors md:px-5 md:py-2 md:text-[32px] ${i === want ? "bg-white text-[#8f1829]" : "bg-white/15 hover:bg-white/25"}`}>{w}</button>
+            ))}
           </div>
-        </Reveal>
-
-        <Reveal as="h2" className="font-display font-extrabold uppercase leading-[.94] max-w-[1000px]" delay={0.05}>
-          <span style={{ fontSize: "clamp(48px,8vw,110px)" }}>
-            HAVE A SECURITY
-            <br />
-            PROBLEM? <em ref={goodRef} className="inline-block text-[var(--red)] not-italic relative z-10">GOOD.</em>
-          </span>
-        </Reveal>
-        
-        <Reveal
-          as="p"
-          className="font-mono text-[var(--ink-muted)] mt-10 mb-20 tracking-widest uppercase border-l-2 border-[var(--red)] pl-6"
-          delay={0.1}
-        >
-          <span style={{ fontSize: "clamp(14px,1.5vw,18px)" }}>Let's build something worth attacking.</span>
-        </Reveal>
-
-        {/* Massive Interactive Contact Bars */}
-        <Reveal className="w-full flex flex-col border-t-4 border-[var(--ink)]" delay={0.15}>
-          <ContactBar href={`mailto:${site.email}`} label="EMAIL" value={site.email} />
-          <ContactBar href={site.linkedin} label="LINKEDIN" value="/in/mohamed-affan-h" />
-          <ContactBar href={site.github} label="GITHUB" value="Affan-cybersecuritist" />
-        </Reveal>
-        
-      </div>
-    </section>
-  );
-}
-
-function ContactBar({ href, label, value }: { href: string; label: string; value: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group relative flex flex-col md:flex-row md:items-center justify-between p-8 md:p-12 border-b border-[var(--ink)] overflow-hidden cursor-pointer"
-    >
-      {/* Background slide effect */}
-      <div className="absolute inset-0 bg-[var(--ink)] -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] z-0" />
-      
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between w-full">
-        {/* Massive Label */}
-        <div className="font-display font-black text-5xl md:text-7xl uppercase tracking-tighter text-[var(--ink)] group-hover:text-[var(--bg)] transition-colors duration-300">
-          {label}
         </div>
-        
-        {/* Connection Trace Line */}
-        <div className="hidden md:block flex-1 h-[2px] mx-8 bg-transparent border-t-2 border-dashed border-[var(--ink)] opacity-20 group-hover:opacity-100 group-hover:border-[var(--red)] transition-all duration-500" />
-        
-        {/* Value */}
-        <div className="mt-6 md:mt-0 font-mono text-sm md:text-xl tracking-widest text-[var(--ink)] group-hover:text-[var(--bg)] transition-colors duration-300 flex items-center gap-6 shrink-0 whitespace-nowrap">
-          <span>{value}</span>
-          <span className="text-3xl text-[var(--red)] group-hover:-rotate-45 transition-transform duration-500">→</span>
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 text-lg font-semibold lg:mt-10">
+          <a href={mail} className="rounded-md bg-[#1a0508] px-7 py-4 text-white transition-colors hover:bg-black">Start this email</a>
+          <button onClick={() => navigator.clipboard.writeText(site.email).then(() => setCopied(true), () => {})} className="line" aria-live="polite">{copied ? "Address copied" : site.email}</button>
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="line">LinkedIn</a>
+          <a href={site.github} target="_blank" rel="noopener noreferrer" className="line">GitHub</a>
+          <a href="/Mohamed_Affan_H_Resume.pdf" target="_blank" rel="noopener noreferrer" className="line">Resume</a>
         </div>
       </div>
-    </a>
+    </footer>
   );
 }

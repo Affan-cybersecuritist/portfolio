@@ -9,18 +9,13 @@ const config: Config = {
         panel: "var(--panel)",
         ink: "var(--ink)",
         "ink-muted": "var(--ink-muted)",
-        "ink-faint": "var(--ink-faint)",
         line: "var(--line)",
         red: "var(--red)",
         "red-dark": "var(--red-dark)",
-        black: {
-          panel: "var(--black-panel)",
-        },
       },
       fontFamily: {
         display: ["var(--font-display)"],
         sans: ["var(--font-sans)"],
-        mono: ["var(--font-mono)"],
       },
     },
   },

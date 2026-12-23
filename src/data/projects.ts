@@ -37,7 +37,7 @@ export const projects: Project[] = [
       },
       {
         heading: "Context",
-        body: "Built for iQOO Builders Cup, India Edition 2026 (FinTech and Commerce) — shipped as a signed Android APK (Android 10+) plus a companion web app with a one-minute guided demo and WhatsApp-Web-style phone pairing.",
+        body: "Built for iQOO Builders Cup, India Edition 2026 (FinTech and Commerce), where it was shortlisted in the top 100. Shipped as a signed Android APK (Android 10+) plus a companion web app with a one-minute guided demo and WhatsApp-Web-style phone pairing.",
       },
       {
         heading: "Architecture",
@@ -171,7 +171,7 @@ export const projects: Project[] = [
     blocks: [
       {
         heading: "Context",
-        body: "Built at Canara Bank's SuRaksha Cyber Hackathon 2.0 — team shortlisted among finalists.",
+        body: "Built at Canara Bank's SuRaksha Cyber Hackathon 2.0 — team shortlisted in the top 100.",
       },
       {
         heading: "Architecture",
@@ -279,8 +279,8 @@ export const timeline: TimelineItem[] = [
   },
   {
     date: "Nov 2026 - Present",
-    title: "Academic Intern (Cybersecurity) — Prophaze Technologies",
-    body: "Working on Kubernetes-native Web Application & API Protection (WAAP), real-time threat intelligence, anomaly detection, and cloud-native application defense.",
+    title: "Academic Intern, Security Research & Testing — Prophaze Technologies",
+    body: "Testing web attack payloads from public CVE advisories in an authorised test environment, crafting requests in Burp Suite, and reporting results to the security team.",
     badge: "INTERNSHIP",
     highlight: true,
   },
@@ -295,6 +295,7 @@ export const certifications: Certification[] = [
   { year: "2026", name: "Certified Ethical Hacking & Pen-Testing Bootcamp Course", issuer: "CappricioSec University", link: "/certs/cappriciosec_ceh.pdf" },
   { year: "2025", name: "Foundations of Cybersecurity", issuer: "Google (Coursera)", link: "/certs/google_cybersecurity.pdf" },
   { year: "2025", name: "Python Essentials 1", issuer: "Cisco Networking Academy", link: "/certs/cisco_python.pdf" },
+  { year: "2026", name: "API Security Fundamentals", issuer: "APIsec University", link: "/certs/apisec_api_security.pdf" },
 ];
 
 export const otherProjects = [
@@ -362,6 +363,6 @@ export const site = {
   location: "Chennai, India",
   email: "hmaaffan@gmail.com",
   github: "https://github.com/Affan-cybersecuritist",
-  linkedin: "https://www.linkedin.com/in/mohamed-affan-h-042048367",
-  availability: "Academic Intern @ Prophaze Technologies · Open to Security Engineering Roles",
+  linkedin: "https://www.linkedin.com/in/mohamedaffanh",
+  availability: "Academic Intern @ Prophaze Technologies · Open to security analyst, application security and VAPT internships for 2027",
 };
