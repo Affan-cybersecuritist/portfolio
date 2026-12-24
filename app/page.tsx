@@ -8,7 +8,7 @@ import NavLinks from "@/components/NavLinks";
 import Stage from "@/components/Stage";
 import Work from "@/components/Work";
 
-const NAV = [["About", "#about"], ["Projects", "#projects"], ["Skills", "#skills"], ["Journey", "#experience"], ["Certificates", "#certificates"], ["Contact", "#contact"]];
+const NAV = [["Projects", "#projects"], ["Skills", "#skills"], ["Journey", "#experience"], ["Certificates", "#certificates"], ["Contact", "#contact"]];
 
 export default function Home() {
   return (

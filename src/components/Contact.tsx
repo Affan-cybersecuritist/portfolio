@@ -22,7 +22,10 @@ export default function Contact() {
   }, [copied]);
 
   const who = name.trim();
-  const mail = `mailto:${site.email}?subject=${encodeURIComponent(`${who || "Someone"} wants to ${WANTS[want]}`)}&body=${encodeURIComponent(`Hi Affan,\n\n${who ? `I am ${who}, and I` : "I"} want to ${WANTS[want]}.\n\n`)}`;
+  const subject = encodeURIComponent(`${who || "Someone"} wants to ${WANTS[want]}`);
+  const body = encodeURIComponent(`Hi Affan,\n\n${who ? `I am ${who}, and I` : "I"} want to ${WANTS[want]}.\n\n`);
+  // A mailto link does nothing on a computer without a mail app, so Gmail in the browser is offered as well.
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${site.email}&su=${subject}&body=${body}`;
   const long = shown.length > 7;
   return (
     <footer id="contact" data-bg="#8f1829" className="flex min-h-[100svh] flex-col justify-center overflow-hidden pb-14 pt-[92px]">
@@ -39,7 +42,8 @@ export default function Contact() {
           </div>
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 text-lg font-semibold lg:mt-10">
-          <a href={mail} className="rounded-md bg-[#1a0508] px-7 py-4 text-white transition-colors hover:bg-black">Start this email</a>
+          <a href={gmail} target="_blank" rel="noopener noreferrer" className="rounded-md bg-[#1a0508] px-7 py-4 text-white transition-colors hover:bg-black">Open draft in Gmail</a>
+          <a href={`mailto:${site.email}?subject=${subject}&body=${body}`} className="rounded-md bg-white/15 px-7 py-4 transition-colors hover:bg-white/25">Use my mail app</a>
           <button onClick={() => navigator.clipboard.writeText(site.email).then(() => setCopied(true), () => {})} className="line" aria-live="polite">{copied ? "Address copied" : site.email}</button>
           <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="line">LinkedIn</a>
           <a href={site.github} target="_blank" rel="noopener noreferrer" className="line">GitHub</a>

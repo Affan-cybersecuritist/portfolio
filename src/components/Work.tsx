@@ -1,41 +1,35 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { projects, type Project } from "@/data/projects";
 import CaseStudy from "./CaseStudy";
 import RuleBench from "./RuleBench";
 import ScamCall from "./ScamCall";
 import Skills from "./Skills";
-import { audit, bank, network, risk } from "./stories";
-import Story, { Go } from "./Story";
+import { access, GREEN, RED, risk } from "./stories";
+import Story, { Go, Key } from "./Story";
 
-const ORDER = ["th", "ng", "ra", "ci", "zt"];
+const ORDER = ["th", "ah", "ra", "ng", "ci", "zt"];
 const by = (id: string) => projects.find((p) => p.id === id)!;
 
 export default function Work() {
   const [open, setOpen] = useState<Project | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  const bench = useRef<HTMLDialogElement>(null);
 
   return (
     <>
-      <ScamCall>
+      <ScamCall onBench={() => bench.current!.showModal()}>
         <Head p={by("th")} open={setOpen} facts={[["Built for", "iQOO Builders Cup, India Edition 2026"], ["Tested on", "Two physical phones and an emulator"], ["Made with", "Kotlin, Jetpack Compose, JavaScript, Supabase"]]}>
           An Android app that holds a risky UPI payment while a scam call is still on, and starts the cooling wait only after you hang up.
         </Head>
       </ScamCall>
 
-      <section id="rules" data-bg="#1a0c10" className="py-20 md:py-24">
-        <div className="wrap" data-in>
-          <Try title="Now try to fool it">These are Thehro&apos;s real rules and message model, running in your browser. Nothing you type is sent anywhere.</Try>
-          <div className="text-[var(--ink)]"><RuleBench /></div>
-        </div>
-      </section>
-
-      <Story id="network-guardian" frame="wide" steps={[{ name: by("ng").title, tone: "rest", form: "globe", say: (next) => (
-        <Head p={by("ng")} open={setOpen} go={<Go to={next}>Attack this network</Go>} facts={[["Result", "Caught 71.2% of attack types it had never seen"], ["Tested on", "22,544 connections from NSL-KDD"], ["Made with", "Python, Isolation Forest, SHAP, Scapy, FastAPI"]]}>
-          Catches attacks it has never seen before. It learns what normal traffic looks like, then raises an alarm when something does not fit.
+      <Story id="authz-hunt" frame="page" steps={[{ name: by("ah").title, tone: "rest", form: "key", say: (next) => (
+        <Head p={by("ah")} open={setOpen} go={<Go to={next}>Let Bob try</Go>} facts={[["Result", "Found all 8 leaks in an app someone else built, with no false alarms"], ["Quality", "148 automated tests"], ["Made with", "Python, YAML, GitHub Actions, Docker"]]}>
+          Finds out whether one user can reach another user&apos;s data through an API, and proves it. That is the number one API risk on the OWASP list.
         </Head>
-      ) }, ...network]} />
+      ) }, ...access]} />
 
       <Story id="risk-autopsy" frame="side" steps={[{ name: by("ra").title, tone: "rest", form: "scales", say: (next) => (
         <Head p={by("ra")} open={setOpen} go={<Go to={next}>Open a shop with 935 customers</Go>} facts={[["Built for", "Razorpay AI Buildathon, AI Risk Manager track"], ["Safety", "8 checks and a human approval before any rule goes live"], ["Made with", "Python, scikit-learn, FastAPI, React, Groq"]]}>
@@ -43,19 +37,31 @@ export default function Work() {
         </Head>
       ) }, ...risk]} />
 
-      <Story id="compliance" frame="page" steps={[{ name: by("ci").title, tone: "rest", form: "document", say: (next) => (
-        <Head p={by("ci")} open={setOpen} go={<Go to={next}>Audit a sample policy</Go>} facts={[["Covers", "93 ISO 27001:2022 controls and 25 DPDP Act controls"], ["Private", "Runs on a local AI model by default"], ["Made with", "FastAPI, RAG, Ollama, SQLite"]]}>
-          Reads a company&apos;s security policy, checks it against the standards, and quotes the exact sentence behind every answer.
-        </Head>
-      ) }, ...audit]} />
-
-      <Story id="zerotrust" frame="centre" steps={[{ name: by("zt").title, tone: "rest", form: "padlock", say: (next) => (
-        <Head p={by("zt")} open={setOpen} go={<Go to={next}>Check a bank</Go>} facts={[["Result", "Shortlisted in the top 100, SuRaksha 2.0, Canara Bank"], ["Private", "Runs fully offline, so bank settings never leave"], ["Made with", "LangChain, Ollama, Next.js, TypeScript"]]}>
-          Audits a bank&apos;s database settings against security rules, without sending anything online.
-        </Head>
-      ) }, ...bank]} />
+      <Story id="more-projects" frame="wide" anchors={["network-guardian", "compliance", "zerotrust"]} steps={[
+        { name: by("ng").title, tone: "alarm", form: "net:flood", grow: 1.22, note: <><Key c="#fff">Not checked yet</Key><Key c={GREEN}>Normal</Key><Key c={RED}>Alarm</Key></>, say: () => (
+          <Head p={by("ng")} open={setOpen} facts={[["Result", "Caught 71.2% of attack types it had never seen"], ["Missed", "A slow password guess, so I added a login counter"], ["Made with", "Python, Isolation Forest, SHAP, Scapy, FastAPI"]]}>
+            Learns what normal traffic looks like, then raises an alarm when something does not fit.
+          </Head>) },
+        { name: by("ci").title, tone: "safe", form: "docfound", note: "It lifts out the exact line that answers the question", say: () => (
+          <Head p={by("ci")} open={setOpen} facts={[["Covers", "93 ISO 27001:2022 controls and 25 DPDP Act controls"], ["Honest", "If the AI makes up a quote, the answer is thrown out"], ["Made with", "FastAPI, RAG, Ollama, SQLite"]]}>
+            Checks a company&apos;s security policy against the standards, and quotes the sentence behind every answer.
+          </Head>) },
+        { name: by("zt").title, tone: "doubt", form: "bad:1024", grow: 1.9, note: "The form claimed 2048-bit keys. The database said 1024.", say: () => (
+          <Head p={by("zt")} open={setOpen} facts={[["Result", "Shortlisted in the top 100, SuRaksha 2.0, Canara Bank"], ["Private", "Runs fully offline, so bank settings never leave"], ["Made with", "LangChain, Ollama, Next.js, TypeScript"]]}>
+            Audits a bank by reading its real database settings, not by believing the form.
+          </Head>) },
+      ]} />
 
       <Skills />
+      <dialog ref={bench} aria-label="Try to fool Thehro" className="sheet">
+        <div className="wrap py-10 text-[var(--ink)]">
+          <div className="flex items-start justify-between gap-6">
+            <Try title="Now try to fool it">These are Thehro&apos;s real rules and message model, running in your browser. Nothing you type is sent anywhere.</Try>
+            <button onClick={() => bench.current!.close()} className="rounded-md bg-[var(--ink)] px-4 py-2 font-semibold text-white">Close</button>
+          </div>
+          <RuleBench />
+        </div>
+      </dialog>
       <CaseStudy project={open} next={open && by(ORDER[(ORDER.indexOf(open.id) + 1) % ORDER.length])} onOpen={setOpen} onClose={close} />
     </>
   );

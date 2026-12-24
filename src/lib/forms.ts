@@ -45,27 +45,24 @@ const scales: Shape = (x, y, z) => {
   return null;
 };
 const cross = (x: number, y: number, r: number) => Math.abs(x) < r && Math.abs(y) < r && Math.abs(Math.abs(x) - Math.abs(y)) < r * 0.34;
-/** A policy page. It can lift out the line that answers a question, show a hole where one is missing, or be struck out. */
-const page = (mark?: "found" | "gap" | "false"): Shape => (x, y, z) => {
-  if (mark === "false" && z > 0.06 && z < 0.12) return cross(x, y, 0.3) ? RED : null;
-  if (mark === "found" && Math.abs(y + 0.18) < 0.062 && Math.abs(x) < 0.43 && z > 0.05 && z < 0.12) return Math.abs(y + 0.18) < 0.022 && Math.abs(x) < 0.34 ? INK : AMBER;
+/** A policy page. It can lift out the line that answers a question. */
+const page = (found = false): Shape => (x, y, z) => {
+  if (found && Math.abs(y + 0.18) < 0.062 && Math.abs(x) < 0.43 && z > 0.05 && z < 0.12) return Math.abs(y + 0.18) < 0.022 && Math.abs(x) < 0.34 ? INK : AMBER;
   if (Math.abs(x) > 0.36 || Math.abs(y) > 0.48 || Math.abs(z) > 0.035 || x + y > 0.7) return null;
-  if (mark === "gap" && Math.abs(y + 0.18) < 0.055 && Math.abs(x) < 0.28) return null;
-  if (mark === "gap" && Math.abs(y + 0.18) < 0.09 && Math.abs(x) < 0.315) return AMBER;
   if (z < 0) return STEEL;
   const line = [0.3, 0.18, 0.06, -0.06, -0.18, -0.3].findIndex((l) => Math.abs(y - l) < 0.026);
   if (line === 0) return x > -0.27 && x < 0.08 ? RED : WHITE;
-  if (line === 3 && !mark) return Math.abs(x) < 0.28 ? GREEN : WHITE;
-  return line > 0 && x > -0.27 && x < (line % 2 ? 0.27 : 0.16) ? (mark ? STEEL : INK) : WHITE;
+  if (line === 3 && !found) return Math.abs(x) < 0.28 ? GREEN : WHITE;
+  return line > 0 && x > -0.27 && x < (line % 2 ? 0.27 : 0.16) ? (found ? STEEL : INK) : WHITE;
 };
-const lock = (face: RGB, side: RGB): Shape => (x, y, z) => {
+const padlock: Shape = (x, y, z) => {
   if (y > 0.06) {
     const d = Math.abs(Math.hypot(x, Math.max(0, y - 0.2)) - 0.2);
     return Math.hypot(d, z) < 0.05 ? STEEL : null;
   }
   if (Math.abs(x) > 0.34 || y < -0.46 || Math.abs(z) > 0.13) return null;
   const hole = Math.hypot(x, y + 0.14) < 0.07 || (Math.abs(x) < 0.032 && y < -0.14 && y > -0.31);
-  return hole && z > 0.06 ? INK : z > 0.06 ? face : side;
+  return hole && z > 0.06 ? INK : z > 0.06 ? RED : DEEP;
 };
 /** Eight safety checks, in the order of policy_history.json. Failed ones stand out. */
 const FAILED = [false, true, true, true, true, false, false, false];
@@ -78,7 +75,23 @@ const checks: Shape = (x, y, z) => {
   return bad ? (z > 0 && cross(u, v, 0.075) ? WHITE : RED) : z > 0 && tick ? GREEN : z > 0 ? WHITE : STEEL;
 };
 
-export const SHAPES: Record<string, Shape> = { phone, shield, globe, scales, document: page(), docfound: page("found"), docgap: page("gap"), docfalse: page("false"), checks, padlock: lock(RED, DEEP), locked: lock(WHITE, STEEL) };
+/** Four requests down, four users across, from bench/vampi/RESULTS.md. A red tile is a user reaching data that is not theirs. */
+const LEAKS = ["0110", "0110", "0001", "1101"];
+const access = (fixed: boolean): Shape => (x, y, z) => {
+  const c = Math.floor((x + 0.5) / 0.25), r = Math.floor((0.5 - y) / 0.25), u = x + 0.5 - (c + 0.5) * 0.25, v = 0.5 - y - (r + 0.5) * 0.25;
+  if (c < 0 || c > 3 || r < 0 || r > 3 || Math.abs(u) > 0.095 || Math.abs(v) > 0.095) return null;
+  const leak = LEAKS[r][c] === "1" && (!fixed || r === 3); // the fixed app still has its debug page open
+  return Math.abs(z) > (leak ? 0.11 : 0.035) ? null : leak ? (z > 0 ? RED : DEEP) : z > 0 ? WHITE : STEEL;
+};
+const key: Shape = (x, y, z) => {
+  const ring = Math.hypot(x, y - 0.27);
+  if (Math.abs(z) > 0.055) return null;
+  if (ring < 0.22) return ring > 0.105 ? (ring > 0.185 ? DEEP : RED) : null;
+  if (Math.abs(x) < 0.045 && y < 0.08 && y > -0.5) return WHITE;
+  return x > 0 && x < 0.19 && (Math.abs(y + 0.43) < 0.045 || Math.abs(y + 0.28) < 0.045) ? WHITE : null;
+};
+
+export const SHAPES: Record<string, Shape> = { key, access: access(false), accessfixed: access(true), phone, shield, globe, scales, document: page(), docfound: page(true), checks, padlock };
 
 /** Fill a shape with blocks, keeping only its surface, at the finest size the block count allows. */
 function build(shape: Shape): Form {
@@ -117,20 +130,32 @@ function cloud(): Form {
   return { pos, col };
 }
 
-/** The photo, cut into square blocks that cover a slot the way object-fit: cover would. */
-export function portrait(w: number, h: number, imgW: number, imgH: number, edge: "left" | "bottom" | "none") {
-  const cols = Math.floor(Math.sqrt(((COUNT - 60) * w) / h)), size = w / cols / h, rows = Math.min(Math.floor(COUNT / cols), Math.ceil(1 / size));
-  const pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 4), uv = new Float32Array(COUNT * 4);
-  const k = Math.max(w / imgW, h / imgH), vw = w / k / imgW, vh = h / k / imgH, u0 = (1 - vw) * 0.8, v0 = (1 - vh) * 0.2;
-  for (let i = 0; i < COUNT; i++) {
-    const c = i % cols, r = Math.floor(i / cols), x = (c + 0.5) / cols;
-    const near = edge === "left" ? (x + 0.02) / 0.34 : edge === "bottom" ? (1 - (r + 0.5) * size) / 0.24 : 1;
-    const loose = rand(i, 7) > near; // the edge nearest the text is already coming apart
-    const on = r < rows && !(loose && rand(i, 8) > 0.35);
-    pos.set([(x - 0.5) * (w / h) - (loose && edge === "left" ? rand(i, 9) * 0.12 : 0), 0.5 - (r + 0.5) * size - (loose && edge === "bottom" ? rand(i, 9) * 0.1 : 0), loose ? 0.05 + rand(i, 4) * 0.25 : 0, on ? size * (loose ? 0.6 : 1) : 0], i * 4);
+/**
+ * The cut-out photo as blocks, standing on the bottom of its slot. Only the person gets blocks, so there is no picture frame.
+ * solid says how much of the person is at a point of the photo.
+ */
+export function portrait(w: number, h: number, imgW: number, imgH: number, edge: "left" | "bottom", solid: (u: number, v: number) => number) {
+  const k = Math.max(w / imgW, (h * 0.88) / imgH), vw = w / k / imgW, vh = h / k / imgH, u0 = (1 - vw) / 2, v0 = 1 - vh;
+  const cut = (cols: number) => {
+    const size = w / cols / h, cells: [number, number][] = [];
+    for (let r = 0; r < 1 / size; r++) for (let c = 0; c < cols; c++) {
+      const u = u0 + ((c + 0.5) / cols) * vw, v = v0 + (r + 0.5) * size * vh, du = vw / cols / 2, dv = (size * vh) / 2;
+      if (Math.max(solid(u, v), solid(u - du, v - dv), solid(u + du, v - dv), solid(u - du, v + dv), solid(u + du, v + dv)) > 0.08) cells.push([c, r]);
+    }
+    return cells;
+  };
+  // Empty space costs no blocks, so the person can be cut finer until they run out.
+  let cols = 24, cells = cut(cols);
+  for (let next = cut(cols + 1); next.length <= COUNT; next = cut(cols + 1)) { cells = next; cols++; }
+  const size = w / cols / h, pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 4), uv = new Float32Array(COUNT * 4);
+  cells.forEach(([c, r], i) => {
+    const x = (c + 0.5) / cols, y = (r + 0.5) * size;
+    const near = Math.min(edge === "left" ? (x + 0.02) / 0.3 : 1, (1 - y) / 0.2 + 0.1); // the side nearest the text and the bottom are coming apart
+    const loose = rand(i, 7) > near, on = !(loose && rand(i, 8) > 0.45);
+    pos.set([(x - 0.5) * (w / h) - (loose && edge === "left" && x < 0.4 ? rand(i, 9) * 0.12 : 0), 0.5 - y - (loose ? rand(i, 6) * 0.03 : 0), loose ? 0.05 + rand(i, 4) * 0.2 : 0, on ? size * (loose ? 0.62 : 1) : 0], i * 4);
     col.set([...DEEP, 1], i * 4);
     uv.set([u0 + (c / cols) * vw, v0 + r * size * vh, vw / cols, size * vh], i * 4);
-  }
+  });
   return { form: { pos, col }, uv };
 }
 

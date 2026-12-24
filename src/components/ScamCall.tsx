@@ -24,7 +24,7 @@ const SHORT: Record<string, string> = {
 
 const phoneBtn = "w-full rounded-full py-3.5 text-[15px] font-semibold transition-transform active:scale-[.97]";
 
-export default function ScamCall({ children }: { children: React.ReactNode }) {
+export default function ScamCall({ onBench, children }: { onBench: () => void; children: React.ReactNode }) {
   const [stage, setStage] = useState<Stage>("ringing");
   const [hold, setHold] = useState<Hold>({ minutes: HOLD_MINUTES, clockStartedAt: null });
   const [now, setNow] = useState(0);
@@ -150,7 +150,7 @@ export default function ScamCall({ children }: { children: React.ReactNode }) {
                       : "Most people pick up. Answer it to see what my Android app, Thehro, does next."}
                   </p>
                   <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4 font-semibold">
-                    <a href="#rules" className="rounded-md bg-[var(--red)] px-5 py-3 text-white transition-colors hover:bg-[var(--red-dark)]">See how it decides</a>
+                    <button onClick={onBench} className="rounded-md bg-[var(--red)] px-5 py-3 text-white transition-colors hover:bg-[var(--red-dark)]">Try to fool it</button>
                     <button onClick={restart} className="line">Start again</button>
                   </div>
                 </>

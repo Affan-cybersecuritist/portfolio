@@ -127,7 +127,11 @@ html:has(.sheet[open]) { overflow: hidden; }
 .switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .switch:checked { background: var(--red); }
 .switch:checked::before { transform: translateX(20px); }
-html.gl .photo { opacity: 0; }
+/* The photo waits for the blocks to build it. If they never come, it fades in by itself. */
+@media (scripting: enabled) { .photo { animation: photo .4s 3.5s both; } }
+@keyframes photo { from { opacity: 0; } }
+html.flat .photo { animation: none; }
+html.gl .photo { animation: none; opacity: 0; }
 /* Text arrives as it is reached. Without scripts it is simply there. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   [data-in] { opacity: 0; transform: translateY(28px); transition: opacity .4s var(--d, 0ms), transform .55s cubic-bezier(.16,1,.3,1) var(--d, 0ms); }
@@ -147,21 +151,12 @@ html.gl .photo { opacity: 0; }
 @media (min-width: 1024px) {
   .frame-wide .pair { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0 72px; align-items: start; }
   .frame-wide .pair > .body { margin-top: 0; padding-top: 8px; }
-  .frame-centre .pair { text-align: center; }
-  .frame-centre .pair > .body, .frame-centre .pair p { margin-left: auto; margin-right: auto; }
-  .frame-centre .pair p { max-width: 60ch; }
-  .frame-centre .pair .big { font-size: clamp(40px, min(5.6vw, 9svh), 84px); max-width: none; }
-  .frame-centre .pair > .body { max-width: 980px; margin-top: 20px; }
-  .frame-centre dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: none; text-align: left; }
-  .frame-centre dl > div { display: block; }
-  .frame-centre .body > div { justify-content: center; }
 }
 /* Short laptop windows and very small phones: keep the story, drop what can be read in the case study. */
 @media (min-width: 1024px) and (max-height: 760px) {
-  .step .facts > div:last-child, .frame-centre .facts { display: none; }
+  .step .facts > div:last-child { display: none; }
   #certificates .what { display: none; }
   .frame-wide .slot { height: 28svh; }
-  .frame-centre .slot { height: 20svh; }
   .frame-wide .body { font-size: 18px; }
   .frame-wide .body dl { margin-top: 10px; font-size: 16px; }
   .frame-wide .body dl > div { padding: 4px 0; font-size: 16px; }
@@ -180,3 +175,4 @@ html.gl .photo { opacity: 0; }
 .paper[data-at=now] { transform: rotateX(var(--rx, 2deg)) rotateY(var(--ry, -7deg)); transition: transform .75s cubic-bezier(.2,.9,.25,1), opacity .25s, visibility 0s; }
 .paper[data-at=next] { transform: rotateX(-82deg) translateZ(-120px); opacity: 0; visibility: hidden; }
 .paper[data-at=past] { transform: translateY(26%) rotateX(68deg) scale(1.12); opacity: 0; visibility: hidden; }
+@media (max-width: 1023px) { .step .facts > div:not(:first-child) { display: none; } } /* one key fact is enough beside a model on a phone */

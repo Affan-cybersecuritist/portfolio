@@ -38,11 +38,12 @@ in vec4 col; in vec3 nor; in vec2 uv; in float lift; uniform sampler2D I; out ve
 void main(){
   vec3 N=normalize(nor);
   float L=.34+.66*max(0.,dot(N,normalize(vec3(-.45,.6,.8))))+.12*max(0.,N.x);
-  vec3 ph=texture(I,uv).rgb; float g=dot(ph,vec3(.3,.59,.11)); g=clamp((g-.5)*1.18+.5,0.,1.);
+  vec4 px=texture(I,uv); vec3 ph=px.rgb; float g=dot(ph,vec3(.3,.59,.11)); g=clamp((g-.5)*1.18+.5,0.,1.);
   vec3 duo=mix(mix(vec3(.05,0.,.01),vec3(.86,.15,.25),smoothstep(0.,.6,g)),vec3(1.,.86,.87),smoothstep(.6,1.,g));
-  vec3 pic=mix(duo,ph,smoothstep(.35,.8,lift));
+  vec3 pic=mix(ph,duo,smoothstep(.35,.8,lift)); // real colours, red only under the cursor
   vec3 c=mix(col.rgb*L*1.12,pic*mix(1.,L*1.15,step(N.z,.985)),clamp(col.a,0.,1.));
-  o=vec4(c,1.);
+  float a=mix(1.,px.a,clamp(col.a,0.,1.)); // see-through around the hair, so the page itself is the background
+  o=vec4(c*a,a);
 }`;
 
 // One cube: position and normal for its 36 corners.
@@ -82,15 +83,18 @@ export default function Stage() {
   useEffect(() => {
     const c = canvas.current!;
     const gl = c.getContext("webgl2", { antialias: true, alpha: true });
-    if (!gl) return; // without 3D the plain photo stays in place
+    const flat = () => document.documentElement.classList.add("flat"); // without 3D the plain photo is shown instead
+    if (!gl) return flat();
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const img = new Image();
     let raf = 0, dead = false;
     const worker = new Worker(new URL("../lib/forms.worker.ts", import.meta.url));
     worker.onmessage = (e) => keepForm(e.data.name, e.data.form);
     worker.postMessage(Object.keys(SHAPES));
-    img.src = "/affan.jpg";
-    img.decode().then(() => !dead && start()).catch(() => {});
+    // The hero already downloads a small version of the photo, so the blocks reuse that file.
+    const shown = document.querySelector<HTMLImageElement>(".photo img")!;
+    // decode() also fails when the browser swaps to another size meanwhile, so load whichever file it settled on.
+    shown.decode().catch(() => {}).then(() => { img.src = shown.currentSrc || "/affan.webp"; return img.decode(); }).then(() => !dead && start()).catch((e) => { console.error(e); flat(); });
 
     const start = () => {
       const prog = gl.createProgram()!;
@@ -99,7 +103,7 @@ export default function Stage() {
         gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
       }
       gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return console.error(gl.getProgramInfoLog(prog));
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return flat(); }
       gl.useProgram(prog);
       const loc = (a: string) => gl.getAttribLocation(prog, a), uni = (u: string) => gl.getUniformLocation(prog, u);
       const U = Object.fromEntries(["R", "SA", "SB", "P", "K", "m", "T", "M"].map((u) => [u, uni(u)]));
@@ -126,7 +130,15 @@ export default function Stage() {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.enable(gl.DEPTH_TEST);
 
+      const small = document.createElement("canvas"), side = 128;
+      small.width = small.height = side;
+      const pen = small.getContext("2d")!;
+      pen.drawImage(img, 0, 0, side, side);
+      const mask = pen.getImageData(0, 0, side, side).data;
+      const solid = (u: number, v: number) => (u < 0 || v < 0 || u >= 1 || v >= 1 ? 0 : mask[(Math.floor(v * side) * side + Math.floor(u * side)) * 4 + 3] / 255);
+
       let W = 0, H = 0, face: { form: Form; uv: Float32Array } | null = null, faceKey = "", m = 1, last = performance.now();
+      let opening = !still; // the first build is slower, so it can be seen
       let detail = 1.5, slow = 0; // sharpness, lowered on computers that cannot keep up
       let mx = -9999, my = -9999, tx = 0, tilt = 0;
       let A: Pose = { name: "cloud", el: null }, B: Pose = A;
@@ -135,7 +147,7 @@ export default function Stage() {
         let f: Form;
         if (p.name === "portrait" && p.el) {
           const r = p.el.getBoundingClientRect(), key = `${Math.round(r.width)}x${Math.round(r.height)}`;
-          if (key !== faceKey || !face) { face = portrait(r.width, r.height, img.width, img.height, p.el.dataset.edge === "none" ? "none" : W >= 1024 ? "left" : "bottom"); faceKey = key; }
+          if (key !== faceKey || !face) { face = portrait(r.width, r.height, img.width, img.height, W >= 1024 ? "left" : "bottom", solid); faceKey = key; }
           put.q(face.uv);
           f = face.form;
         } else if (/^(text|bad):/.test(p.name)) f = words(p.name.slice(p.name.indexOf(":") + 1), getComputedStyle(document.querySelector("h1")!).fontFamily, p.name[0] === "b" ? HOT : undefined);
@@ -153,7 +165,7 @@ export default function Stage() {
         if (held) return [x, y, size, held[0] + (still ? 0 : Math.sin(t / 2600) * 0.07) + tilt * 0.25];
         return [x, y, size, (still ? 0.35 : Math.sin(t / 2600) * 0.5) + tilt * 0.5];
       };
-      const family = (p: Pose) => p.name.split(":")[0].replace(/^doc.*|^bad$/, (n) => (n === "bad" ? "text" : "doc"));
+      const family = (p: Pose) => p.name.split(":")[0].replace(/^(doc|access|bad).*/, (_, n) => (n === "bad" ? "text" : n));
       const choose = (): Pose => {
         let best: HTMLElement | null = null, near = H * 0.7;
         document.querySelectorAll<HTMLElement>("[data-form]").forEach((el) => {
@@ -192,7 +204,8 @@ export default function Stage() {
         // If the visitor has already moved on, hurry through this change to catch up.
         // Within one story the blocks walk to their next place. Between projects they fly.
         const same = family(A) === family(B);
-        m = Math.min(1, m + dt / (want.el === B.el && want.name === B.name ? (same ? 1.3 : 0.85) : 0.22));
+        m = Math.min(1, m + dt / (want.el === B.el && want.name === B.name ? (opening ? 1.7 : same ? 1.3 : 0.85) : 0.22));
+        if (m === 1) opening = false;
         gl.uniform1f(U.K, same ? 0.07 : 1); gl.uniform2f(U.P, POSE[family(A)]?.[1] ?? 0, POSE[family(B)]?.[1] ?? 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.uniform2f(U.R, W, H);
@@ -203,7 +216,9 @@ export default function Stage() {
       };
 
       size();
-      B = choose(); A = B;
+      // The page opens with the blocks flying in to build the face.
+      B = choose(); A = still ? B : { name: "cloud", el: null };
+      m = still ? 1 : 0;
       load(A, "pA", "cA"); load(B, "pB", "cB");
       window.addEventListener("resize", size);
       window.addEventListener("pointermove", move, { passive: true });

@@ -19,6 +19,41 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: "ah",
+    code: "AH",
+    flagship: false,
+    title: "authz-hunt",
+    category: "API Security",
+    value: "Proves when one user can reach another user's data through an API, then stops the bug from coming back.",
+    tags: ["Python", "YAML", "SARIF", "GitHub Actions", "Docker"],
+    metrics: [
+      { num: "8 of 8", label: "leaks found in VAmPI, with no false alarms" },
+      { num: "148", label: "automated tests" },
+    ],
+    blocks: [
+      {
+        heading: "Problem",
+        body: "Broken access control is first and fifth in the OWASP API Security Top 10. It usually slips in when someone changes a handler or a query, and nobody notices that Bob can now read Alice's invoice. A scanner cannot tell, because the answer depends on who owns what.",
+      },
+      {
+        heading: "How it works",
+        body: "It replays each user's requests as every other user. Each user's private data holds a unique hidden string, called a canary. If Bob's answer contains Alice's canary, that is a leak with proof attached. For actions such as delete, it checks the object afterwards as its real owner.",
+      },
+      {
+        heading: "The key decision",
+        body: "Do not trust status codes. An app can answer 200 with an empty page, or accept a change and quietly ignore it. On the same requests, a check that only reads status codes raised 3 false alarms on the vulnerable app and 6 on the fixed one. authz-hunt raised none.",
+      },
+      {
+        heading: "Staying fixed",
+        body: "It writes an access map of who can do what, which a team reviews like code. When a pull request gives someone access they did not have before, the build fails.",
+      },
+      {
+        heading: "Testing & limits",
+        body: "Measured on VAmPI, a vulnerable API written by someone else. It is a small benchmark: 4 documented bugs across 22 request and user pairs, with a requests file written for that app. It only tests the requests it is given, it needs test users and planted data, and it has no real-world finding yet. It refuses to send requests to public hosts.",
+      },
+    ],
+  },
+  {
     id: "th",
     code: "TH",
     flagship: true,
@@ -197,6 +232,9 @@ export const arsenal: ArsenalGroup[] = [
   {
     group: "Network & Offensive Security",
     items: [
+      { name: "Burp Suite", used: "Prophaze internship" },
+      { name: "WAF testing & evasion", used: "Prophaze internship" },
+      { name: "CVE payload research", used: "Prophaze internship" },
       { name: "Scapy", used: "Network Guardian" },
       { name: "IDS / WAF design", used: "Network Guardian" },
       { name: "AbuseIPDB threat intel", used: "Network Guardian" },
@@ -207,6 +245,8 @@ export const arsenal: ArsenalGroup[] = [
   {
     group: "Application & Mobile Security",
     items: [
+      { name: "OWASP API Security Top 10", used: "authz-hunt" },
+      { name: "BOLA / IDOR & BFLA testing", used: "authz-hunt" },
       { name: "Android Call/SMS/Overlay Security", used: "Thehro" },
       { name: "AES-GCM & HMAC (RFC 4226)", used: "Thehro, Phantasm" },
       { name: "Bandit (SAST)", used: "AJENSIKS" },

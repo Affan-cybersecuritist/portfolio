@@ -1,25 +1,25 @@
 import { Go, Key, List, Next, Say, type Step } from "./Story";
 
-const RED = "#ed334a", AMBER = "#fab31a", GREEN = "#33c285";
+const AMBER = "#fab31a";
+export const RED = "#ed334a", GREEN = "#33c285";
 type Rest = Step[];
 
-// Scores and signals are real NSL-KDD test rows scored by the trained model. "Normal" is measured on its 67,343 normal training connections.
-export const network: Rest = [
-  { name: "a flood", tone: "alarm", form: "net:flood", grow: 1.22, note: <><Key c="#fff">Not checked yet</Key><Key c={GREEN}>Normal</Key><Key c={RED}>Alarm</Key></>, say: (next) => (
-    <Say of="Network Guardian" big="Caught.">
-      <p>Nobody taught it what a flood is. It only knows that normal traffic never does this.</p>
-      <List rows={[["Connections in 2 seconds", "130, normal is 4"], ["Left unanswered", "All of them"], ["How unusual", "87 of 100, alarm at 50"]]} />
-      <Go to={next}>Try something quieter</Go>
+// Results of bench/run_vampi.py in the authz-hunt repo, on VAmPI, an API written by someone else.
+export const access: Rest = [
+  { name: "the question", tone: "doubt", form: "text:200 OK", note: "What the server says when Bob asks for Alice's book", say: (next) => (
+    <Say of="authz-hunt" big="Did Bob get in?">
+      <p>Bob asks for Alice&apos;s private book and the server says 200 OK. That could be her book, or an empty page. Many checkers just guess from that number.</p>
+      <Go to={next}>Find out for sure</Go>
     </Say>) },
-  { name: "a slow password guess", tone: "doubt", form: "net:miss", grow: 1.22, note: <><Key c={GREEN}>Normal</Key><Key c={AMBER}>Attack, not noticed</Key></>, say: (next) => (
-    <Say of="Network Guardian" big="It missed this one.">
-      <p>One polite password guess at a time looks almost normal. It scored 32 of 100, so no alarm rang. That was a real blind spot.</p>
-      <Go to={next}>See how I fixed it</Go>
+  { name: "the proof", tone: "alarm", form: "access", note: <><span>Rows are requests, columns are users</span><Key c={RED}>Leak</Key></>, say: (next) => (
+    <Say of="authz-hunt" big="Caught, with proof.">
+      <p>I hide a secret mark in Alice&apos;s data. If it turns up in Bob&apos;s answer, he got in.</p>
+      <List rows={[["Leaks found", "8 of 8"], ["False alarms", "0"], ["False alarms by status code", "3"]]} />
+      <Go to={next}>Now fix the app</Go>
     </Say>) },
-  // AUTH_BRUTEFORCE_THRESHOLD in main.py: the rule sits beside the model and raises its own alarm.
-  { name: "the fix", tone: "safe", form: "net:fixed", grow: 1.22, note: <><Key c={GREEN}>Normal</Key><Key c={RED}>Alarm</Key></>, say: () => (
-    <Say of="Network Guardian" big="Now it notices.">
-      <p>I added a counter beside the model. Fifteen login attempts from one address within a minute raise the alarm, however politely they arrive.</p>
+  { name: "the guard", tone: "safe", form: "accessfixed", note: "The three left are real: the app keeps its debug page open", say: () => (
+    <Say of="authz-hunt" big="Fixed, and it stays fixed.">
+      <p>It saves a map of who can reach what. If a later change opens one of these doors again, the build fails before it ships.</p>
       <Next href="#risk-autopsy">Next, Risk Autopsy</Next>
     </Say>) },
 ];
@@ -45,46 +45,6 @@ export const risk: Rest = [
     <Say of="Risk Autopsy" big="Nobody innocent blocked.">
       <p>The repaired rule passes all eight checks, and still waits for a person to approve it.</p>
       <p className="text-base lg:text-lg">These customers are simulated. On harder lookalikes, 74.7% of its alarms were right.</p>
-      <Next href="#compliance">Next, Compliance Intelligence</Next>
-    </Say>) },
-];
-
-// Answers recorded from a real run on data/sample_policy.txt with a local Qwen 2.5 7B model. The last step plants a false quote on purpose.
-export const audit: Rest = [
-  { name: "a question it can answer", tone: "safe", form: "docfound", note: "ISO 27001, control A.8.13: partially met", say: (next) => (
-    <Say of="Do you test your backups?" big="Yes. Line found.">
-      <blockquote className="border-l-4 border-[#fab31a] pl-5">&ldquo;Backup integrity is tested on a monthly basis by the infrastructure team.&rdquo;</blockquote>
-      <p>It never just says yes. It shows the exact sentence from the sample company&apos;s policy.</p>
-      <Go to={next}>Ask something harder</Go>
-    </Say>) },
-  { name: "a gap in the policy", tone: "doubt", form: "docgap", note: "DPDP Act, breach notification: missing", say: (next) => (
-    <Say of="If customer data leaks, do you tell them?" big="Nobody wrote that down.">
-      <p>The policy tells staff to call the helpdesk, but never mentions the people affected. Better to find that gap before the auditor does.</p>
-      <Go to={next}>What if the AI lies?</Go>
-    </Say>) },
-  { name: "a made-up quote", tone: "alarm", form: "docfalse", note: "Rejected: these words are not in the policy", say: () => (
-    <Say of="What if the AI makes something up?" big="Thrown out.">
-      <blockquote className="border-l-4 border-[#ed334a] pl-5">&ldquo;All customer data is encrypted at rest with AES-256.&rdquo;</blockquote>
-      <p>I planted that false quote. The code looks for the exact words, cannot find them, and refuses the answer.</p>
-      <Next href="#zerotrust">Next, ZeroTrustUs</Next>
-    </Say>) },
-];
-
-// The check is validator.py from the Shadow Audit repo: read the live value and require at least 2048.
-export const bank: Rest = [
-  { name: "what the form says", tone: "rest", form: "text:2048", grow: 2.2, note: "Bits per encryption key, according to the form", say: (next) => (
-    <Say of="ZeroTrustUs" big="The form says it is safe.">
-      <p>Someone ticked a box: our encryption keys are 2048 bits. Many audits stop there, at what people say.</p>
-      <Go to={next}>Ask the database</Go>
-    </Say>) },
-  { name: "what the database says", tone: "alarm", form: "bad:1024", grow: 2.2, note: "Bits per encryption key, read from the database", say: (next) => (
-    <Say of="ZeroTrustUs" big="The form was wrong.">
-      <p>The real keys are half that size. The audit fails and the task stays locked until someone fixes it.</p>
-      <Go to={next}>Fix it and check again</Go>
-    </Say>) },
-  { name: "checked again", tone: "safe", form: "locked", note: "Shown with an example form and a test database", say: () => (
-    <Say of="ZeroTrustUs" big="Verified, not assumed.">
-      <p>It read the live setting again and unlocked the task. Do not believe the claim, check the system.</p>
-      <Next href="#skills">Next, the skills behind these</Next>
+      <Next href="#more-projects">Next, three more projects</Next>
     </Say>) },
 ];

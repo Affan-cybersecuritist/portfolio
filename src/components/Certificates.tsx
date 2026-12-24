@@ -31,7 +31,7 @@ export default function Certificates() {
     desk.current!.style.setProperty("--rx", `${(0.5 - e.clientY / innerHeight) * 12}deg`);
   };
   return (
-    <section ref={ref} id="certificates" data-bg={LIST[at].tone} style={{ height: `${(N - 1) * 50 + 100}svh` }}>
+    <section ref={ref} id="certificates" data-bg={LIST[at].tone} style={{ height: `calc(100svh + ${N - 1} * max(12svh, 110px))` }}>
       <div onPointerMove={lean} className="sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
         <div className="wrap relative flex h-full flex-col pb-12 md:pb-24">
           <h2 className="pt-5 text-lg font-semibold md:pt-7">Certificates</h2>

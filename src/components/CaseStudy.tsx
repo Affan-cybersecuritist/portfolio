@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Project } from "@/data/projects";
 
-const TONE: Record<string, string> = { th: "var(--red-dark)", ng: "#0d0b0a", ra: "#5a1420", ci: "#0b5a40", zt: "#14213d" };
+const TONE: Record<string, string> = { th: "var(--red-dark)", ah: "#0a4a63", ng: "#0d0b0a", ra: "#5a1420", ci: "#0b5a40", zt: "#14213d" };
 
 export default function CaseStudy({ project, next, onOpen, onClose }: { project: Project | null; next: Project | null; onOpen: (p: Project) => void; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);

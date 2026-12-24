@@ -14,18 +14,17 @@ function pack(cells: number[][]): Form {
 }
 
 /** Traffic passing through a checkpoint on its way to a server. Everything is white until it has been checked. */
-function net(step: string): Form {
-  const out: number[][] = [], s = 0.036, flood = step === "flood", caught = step !== "miss";
+function net(): Form {
+  const out: number[][] = [], s = 0.036;
   for (let y = -10; y <= 10; y++) for (let z = -8; z <= 8; z++) if (Math.abs(y) === 10 || Math.abs(z) === 8) for (const k of [0, 1]) out.push([0.3 + k * s, y * s, z * s, s, ...WHITE]);
   for (let u = 0; u < 4; u++) for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) for (let z = -5; z <= 5; z++) {
     if (x > 0 && x < 3 && y > 0 && y < 3 && Math.abs(z) < 5) continue;
     const light = z === 5 && y === 2 && x < 2;
-    out.push([0.72 + x * s, -0.33 + u * 0.18 + y * s, z * s, s, ...(light ? (caught ? RED : GREEN) : GREY)]);
+    out.push([0.72 + x * s, -0.33 + u * 0.18 + y * s, z * s, s, ...(light ? RED : GREY)]);
   }
-  const bad = flood ? 1250 : 26;
-  for (let i = 0; i < 240 + bad; i++) {
-    const evil = i >= 240, size = evil ? (flood ? 0.033 : 0.052) : 0.024;
-    out.push([rand(i, 1) * 4.9, (rand(i, 2) - 0.5) * 0.58, (rand(i, 3) - 0.5) * 0.46, size, ...(evil ? (caught ? RED : AMBER) : GREEN), evil && flood ? 0.3 + rand(i, 4) * 0.12 : 0.12]);
+  for (let i = 0; i < 1490; i++) {
+    const evil = i >= 240, size = evil ? 0.033 : 0.024;
+    out.push([rand(i, 1) * 4.9, (rand(i, 2) - 0.5) * 0.58, (rand(i, 3) - 0.5) * 0.46, size, ...(evil ? RED : GREEN), evil ? 0.3 + rand(i, 4) * 0.12 : 0.12]);
   }
   return pack(out);
 }
@@ -80,4 +79,4 @@ export const scene = (name: string): Form | null => {
   return MAKE[kind] ? (made[name] ??= MAKE[kind](step)) : null;
 };
 /** How each acting model is held towards the viewer: turn, tilt, scale. */
-export const POSE: Record<string, [number, number, number]> = { net: [0.3, 0.26, 0.95], crowd: [0.2, 0.85, 0.88], path: [0, 0.32, 1], checks: [0.2, 0.12, 1] };
+export const POSE: Record<string, [number, number, number]> = { net: [0.3, 0.26, 0.95], crowd: [0.2, 0.85, 0.88], path: [0, 0.32, 1], checks: [0.2, 0.12, 1], access: [-0.3, 0.2, 1] };

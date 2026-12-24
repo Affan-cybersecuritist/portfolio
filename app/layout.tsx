@@ -9,7 +9,7 @@ const sans = IBM_Plex_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "6
 
 const TITLE = "Mohamed Affan H, cybersecurity student and builder";
 const DESCRIPTION =
-  "Second-year cybersecurity student and Prophaze intern. Try his projects in your browser: a UPI scam blocker, an intrusion detector, a fraud rule tester and a compliance auditor.";
+  "Second-year cybersecurity student and Prophaze intern. Try his projects in your browser: a UPI scam blocker, an API access tester, an intrusion detector, a fraud rule tester and a compliance auditor.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

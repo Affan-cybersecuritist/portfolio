@@ -13,11 +13,12 @@ const FRAME = {
   side: { grid: "lg:grid-cols-[1fr_1.08fr] lg:content-center", text: "", slot: "lg:aspect-square lg:h-auto lg:w-full lg:max-w-[min(600px,68svh)]" },
   page: { grid: "lg:grid-cols-[1fr_1.15fr] lg:content-center lg:gap-x-20", text: "lg:order-last", slot: "lg:aspect-square lg:h-auto lg:w-full lg:max-w-[min(540px,66svh)]" },
   wide: { grid: "lg:content-evenly", text: "lg:order-last", slot: "lg:relative lg:left-[17%] lg:h-[41svh] lg:w-full" },
-  centre: { grid: "lg:content-evenly", text: "lg:order-last", slot: "lg:h-[34svh] lg:w-full" },
 };
 
+const STEP = 36; // how much scrolling one step takes, in hundredths of the screen
+
 /** One project, one place. Scrolling (or the button) moves the story on, and the blocks act it out. */
-export default function Story({ id, frame, steps }: { id: string; frame: keyof typeof FRAME; steps: Step[] }) {
+export default function Story({ id, frame, steps, anchors }: { id: string; anchors?: string[]; frame: keyof typeof FRAME; steps: Step[] }) {
   const { ref, p, goTo } = useProgress<HTMLElement>();
   const last = steps.length - 1, at = Math.round(p * last), now = steps[at];
   const text = useRef<HTMLDivElement>(null);
@@ -27,7 +28,8 @@ export default function Story({ id, frame, steps }: { id: string; frame: keyof t
   }, [at]);
 
   return (
-    <section ref={ref} id={id} data-bg={TONE[now.tone]} style={{ height: `${last * 60 + 100}svh` }}>
+    <section ref={ref} id={id} data-bg={TONE[now.tone]} className="relative" style={{ height: `${last * STEP + 100}svh` }}>
+      {anchors?.map((a, i) => <span key={a} id={a} aria-hidden="true" className="absolute left-0" style={{ top: `${i * STEP}svh` }} />)}
       <div className="sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
         <div className={`wrap frame-${frame} grid h-full content-center items-center gap-x-10 gap-y-3 pb-12 ${FRAME[frame].grid}`}>
           <div ref={text} className={`grid items-start max-lg:order-last ${frame === "side" || frame === "page" ? "lg:items-center" : ""} ${FRAME[frame].text}`}>
@@ -36,7 +38,7 @@ export default function Story({ id, frame, steps }: { id: string; frame: keyof t
             ))}
           </div>
           <div>
-            <div data-form={now.form} data-grow={now.grow} className={`slot mx-auto aspect-square w-[min(66vw,29svh)] ${frame === "wide" || frame === "centre" ? "lg:aspect-auto" : ""} ${FRAME[frame].slot}`} />
+            <div data-form={now.form} data-grow={now.grow} className={`slot mx-auto aspect-square w-[min(66vw,29svh)] ${frame === "wide" ? "lg:aspect-auto" : ""} ${FRAME[frame].slot}`} />
             <p className="flex min-h-[28px] flex-wrap justify-center gap-x-7 text-[15px] font-semibold md:text-[17px]">{now.note}</p>
           </div>
         </div>

@@ -1,5 +1,10 @@
 // Why each skill was needed, for the inspector. "used" (where) comes from arsenal in projects.ts.
 export const WHY: Record<string, string> = {
+  "Burp Suite": "Where I craft and check the HTTP requests I send in my internship's authorised test environment.",
+  "WAF testing & evasion": "Tests whether a web firewall still sees an attack once it is encoded differently.",
+  "CVE payload research": "Turns public CVE advisories into web attack payloads that can be tested safely.",
+  "OWASP API Security Top 10": "The tool goes after number one and number five on the list, the two about who is allowed to do what.",
+  "BOLA / IDOR & BFLA testing": "Replays one user's requests as another, to prove who can reach data that is not theirs.",
   "Scapy": "Captures live packets, so the detector can score real traffic and not only a dataset.",
   "IDS / WAF design": "Adds a web firewall layer that catches injection and XSS alongside the anomaly model.",
   "AbuseIPDB threat intel": "Checks whether the address behind an alert is already known to be malicious.",
