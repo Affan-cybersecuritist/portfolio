@@ -146,12 +146,15 @@ export function portrait(w: number, h: number, imgW: number, imgH: number, edge:
   };
   // Empty space costs no blocks, so the person can be cut finer until they run out.
   let cols = 24, cells = cut(cols);
+  // The count grows with cols squared, so one coarse cut gives a close first guess.
+  const guess = Math.floor(cols * Math.sqrt(COUNT / cells.length)) - 2, near = cut(guess);
+  if (guess > cols && near.length <= COUNT) { cols = guess; cells = near; }
   for (let next = cut(cols + 1); next.length <= COUNT; next = cut(cols + 1)) { cells = next; cols++; }
   const size = w / cols / h, pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 4), uv = new Float32Array(COUNT * 4), whole = new Float32Array(COUNT * 4);
   cells.forEach(([c, r], i) => {
     const x = (c + 0.5) / cols, y = (r + 0.5) * size;
-    const near = Math.min(edge === "left" ? (x + 0.02) / 0.3 : 1, (1 - y) / 0.2 + 0.1); // the side nearest the text and the bottom are coming apart
-    const loose = rand(i, 7) > near, on = !(loose && rand(i, 8) > 0.45);
+    const hold = Math.min(edge === "left" ? (x + 0.02) / 0.3 : 1, (1 - y) / 0.2 + 0.1); // the side nearest the text and the bottom are coming apart
+    const loose = rand(i, 7) > hold, on = !(loose && rand(i, 8) > 0.45);
     pos.set([(x - 0.5) * (w / h) - (loose && edge === "left" && x < 0.4 ? rand(i, 9) * 0.12 : 0), 0.5 - y - (loose ? rand(i, 6) * 0.03 : 0), loose ? 0.05 + rand(i, 4) * 0.2 : 0, on ? size * (loose ? 0.62 : 1) : 0], i * 4);
     whole.set([(x - 0.5) * (w / h), 0.5 - y, 0, size], i * 4); // the photo before its edges come apart
     col.set([...DEEP, 1], i * 4);
@@ -163,6 +166,10 @@ export function portrait(w: number, h: number, imgW: number, imgH: number, edge:
 export const HOT: RGB = [0.96, 0.26, 0.34];
 /** Letters made of blocks, one word per line, filling a square slot. */
 export function words(text: string, font: string, ink = WHITE): Form {
+  const name = `word ${text}`;
+  return (cache[name] ??= spell(text, font, ink));
+}
+function spell(text: string, font: string, ink: RGB): Form {
   const S = 200, c = document.createElement("canvas"), lines = text.split("\n");
   c.width = c.height = S;
   const g = c.getContext("2d", { willReadFrequently: true })!;
@@ -175,9 +182,12 @@ export function words(text: string, font: string, ink = WHITE): Form {
   });
   const data = g.getImageData(0, 0, S, S).data;
   const solid = (x: number, y: number) => { const X = Math.round((x + 0.5) * S), Y = Math.round((0.5 - y) * S); return X >= 0 && Y >= 0 && X < S && Y < S && data[(Y * S + X) * 4 + 3] > 110; };
-  let step = 0.008, cells: number[][] = [];
+  let area = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 110) area++;
+  // Start just below the size that uses up the blocks, instead of trying every size.
+  let step = Math.max(0.008, Math.sqrt((3 * area) / (S * S) / COUNT) * 0.98), cells: number[][] = [];
   do {
-    cells = []; step *= 1.05;
+    cells = []; step *= 1.02;
     for (let y = -0.5; y < 0.5; y += step) for (let x = -0.5; x < 0.5; x += step) if (solid(x, y)) for (const k of [-1, 0, 1]) cells.push([x, y, k * step]);
   } while (cells.length > COUNT);
   const pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 4);

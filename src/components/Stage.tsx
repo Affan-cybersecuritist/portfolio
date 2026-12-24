@@ -50,18 +50,20 @@ void main(){
   o=vec4(c*a,a);
 }`;
 
-// One cube: position and normal for its 36 corners.
+// One cube: position and normal for the 4 corners of each side, and the order that draws them.
 const CUBE = (() => {
   const out: number[] = [];
   for (const [ax, sg] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) {
     const n = [0, 0, 0]; n[ax] = sg;
-    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const p = [0, 0, 0]; p[ax] = sg / 2; p[(ax + 1) % 3] = a / 2; p[(ax + 2) % 3] = b / 2;
       out.push(...p, ...n);
     }
   }
   return new Float32Array(out);
 })();
+const ORDER = Uint8Array.from({ length: 36 }, (_, i) => Math.floor(i / 6) * 4 + [0, 1, 2, 0, 2, 3][i % 6]);
+const SCENES = ["path", "net:flood", "crowd:today", "crowd:better", "crowd:final"];
 
 type Pose = { name: string; el: HTMLElement | null; whole?: boolean };
 
@@ -81,7 +83,10 @@ export default function Stage() {
     // A story changes its colour while it stays on screen.
     const turn = new MutationObserver((ms) => ms.forEach(({ target }) => { tone.unobserve(target as HTMLElement); tone.observe(target as HTMLElement); }));
     document.querySelectorAll("[data-bg]").forEach((e) => { tone.observe(e); turn.observe(e, { attributeFilter: ["data-bg"] }); });
-    return () => { seen.disconnect(); tone.disconnect(); turn.disconnect(); };
+    // The ringing phone rests while it is out of sight. An endless animation keeps the whole page busy.
+    const live = new IntersectionObserver(([e]) => e.target.classList.toggle("live", e.isIntersecting));
+    live.observe(document.querySelector("#thehro")!);
+    return () => { seen.disconnect(); tone.disconnect(); turn.disconnect(); live.disconnect(); };
   }, []);
 
   useEffect(() => {
@@ -119,6 +124,9 @@ export default function Stage() {
       gl.bufferData(gl.ARRAY_BUFFER, CUBE, gl.STATIC_DRAW);
       for (const [a, off] of [["v", 0], ["n", 12]] as const) { gl.enableVertexAttribArray(loc(a)); gl.vertexAttribPointer(loc(a), 3, gl.FLOAT, false, 24, off); }
 
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ORDER, gl.STATIC_DRAW);
+
       const slot = (a: string, size: number) => {
         const buf = gl.createBuffer(), l = loc(a);
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -145,7 +153,10 @@ export default function Stage() {
 
       let W = 0, H = 0, face: ReturnType<typeof portrait> | null = null, faceKey = "", m = 1, last = performance.now();
       let opening = false, shot = 0, wave = -1, ox = 0, oy = 0; // the shockwave runs from 0 to 1, and -1 means there is none
-      let detail = 1.25, slow = 0; // sharpness, lowered on computers that cannot keep up
+      const touch = matchMedia("(pointer: coarse)").matches, least = touch ? 0.75 : 1;
+      let detail = touch ? 1 : 1.25, slow = 0; // sharpness, lowered on devices that cannot keep up
+      const slots = [...document.querySelectorAll<HTMLElement>("[data-form]")].map((el) => [el, el.closest("section, footer")!] as const);
+      let want: Pose, looked = -1, wait = 0;
       let mx = -9999, my = -9999, tx = 0, tilt = 0;
       let A: Pose = { name: "cloud", el: null }, B: Pose = A;
 
@@ -174,7 +185,9 @@ export default function Stage() {
       const family = (p: Pose) => p.name.split(":")[0].replace(/^(doc|access|bad).*/, (_, n) => (n === "bad" ? "text" : n));
       const choose = (): Pose => {
         let best: HTMLElement | null = null, near = H * 0.7;
-        document.querySelectorAll<HTMLElement>("[data-form]").forEach((el) => {
+        slots.forEach(([el, home]) => {
+          const s = home.getBoundingClientRect();
+          if (s.bottom < 0 || s.top > H) return; // measuring a slot far away would lay out its whole section
           const r = el.getBoundingClientRect();
           if (!r.width) return;
           const d = Math.abs(r.top + r.height / 2 - H / 2);
@@ -184,9 +197,10 @@ export default function Stage() {
         return el && hasForm(el.dataset.form!) ? { name: el.dataset.form!, el } : { name: "cloud", el: null };
       };
       const size = () => {
+        const d = Math.min(devicePixelRatio, detail), w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d);
+        if (c.width === w && c.height === h && W) return; // a phone hiding its address bar also reports a resize
         W = c.clientWidth; H = c.clientHeight;
-        const d = Math.min(devicePixelRatio, detail);
-        c.width = W * d; c.height = H * d;
+        c.width = w; c.height = h;
         gl.viewport(0, 0, c.width, c.height);
         if (A.name === "portrait") load(A, "pA", "cA");
         if (B.name === "portrait") load(B, "pB", "cB");
@@ -202,13 +216,19 @@ export default function Stage() {
       const tap = (e: MouseEvent) => { if (!opening && !still && B.name === "portrait" && !(e.target as HTMLElement).closest("a")) strike({ left: e.clientX, top: e.clientY, width: 0, height: 0 }); };
 
       const frame = (now: number) => {
-        const dt = Math.min(wave >= 0 || opening ? 0.034 : 0.2, (now - last) / 1000); // a busy moment slows the wave instead of making it jump
+        // A hot phone slows down, so it draws 60 frames a second at most, and 30 while nothing moves.
+        const calm = touch && m >= 1 && wave < 0 && scrollY === looked;
+        if (calm) setTimeout(() => { if (!dead) raf = requestAnimationFrame(frame); }, 24);
+        else raf = requestAnimationFrame(frame);
+        if (touch && now - last < 10) return;
+        const dt = Math.min(wave >= 0 || opening ? 0.05 : 0.2, (now - last) / 1000); // a busy moment slows the wave instead of making it jump
         // About a second of slow frames, ignoring the long pauses of a hidden tab, costs one step of sharpness.
-        slow = now - last > 24 && now - last < 120 ? slow + 1 : Math.max(0, slow - 0.5);
-        if (slow > 40 && detail > 1) { detail -= 0.25; slow = 0; size(); }
+        slow = !calm && now - last > 24 && now - last < 120 ? slow + 1 : Math.max(0, slow - 0.5);
+        if (slow > (touch ? 15 : 40) && detail > least) { detail -= 0.25; slow = 0; size(); }
         last = now;
         tilt += (tx - tilt) * 0.06;
-        const want = choose();
+        // Measuring every slot is slow on a phone, so only do it while scrolling, and now and then for a changed form.
+        if (scrollY !== looked || --wait < 0) { want = choose(); looked = scrollY; wait = 6; }
         if (m >= 1 && (want.name !== B.name || want.el !== B.el)) {
           A = B; B = want;
           load(A, "pA", "cA"); load(B, "pB", "cB");
@@ -236,12 +256,11 @@ export default function Stage() {
         gl.uniform2f(U.R, W, H);
         gl.uniform4f(U.SA, ...from); gl.uniform4f(U.SB, ...place(B, now));
         gl.uniform1f(U.m, m); gl.uniform1f(U.T, still ? 0 : now / 1000); gl.uniform2f(U.M, mx, my);
-        gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, COUNT);
-        raf = requestAnimationFrame(frame);
+        gl.drawElementsInstanced(gl.TRIANGLES, 36, gl.UNSIGNED_BYTE, 0, COUNT);
       };
 
       size();
-      B = choose();
+      B = want = choose();
       opening = B.name === "portrait" && !root.contains("on");
       if (!opening) root.add("on");
       // Without the opening, the blocks take over from the plain photo in the same place.
@@ -255,14 +274,16 @@ export default function Stage() {
       document.addEventListener("pointerleave", away);
       document.documentElement.classList.add("gl");
       raf = requestAnimationFrame(frame);
-      stop = () => { top.removeEventListener("click", tap); window.removeEventListener("resize", size); window.removeEventListener("pointermove", move); document.removeEventListener("pointerleave", away); };
+      // Build the acting models one at a time after the opening, not in the middle of a scroll.
+      const ahead = setTimeout(function next(i = 0) { if (dead || !SCENES[i]) return; scene(SCENES[i]); setTimeout(next, 120, i + 1); }, 3000);
+      stop = () => { clearTimeout(ahead); top.removeEventListener("click", tap); window.removeEventListener("resize", size); window.removeEventListener("pointermove", move); document.removeEventListener("pointerleave", away); };
     };
     let stop = () => {};
     return () => { clearTimeout(late); dead = true; worker.terminate(); cancelAnimationFrame(raf); stop(); document.documentElement.classList.remove("gl"); };
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[100lvh]">
       <div ref={back} className="absolute inset-0 transition-colors duration-500" style={{ backgroundColor: "#8f1829" }} />
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
     </div>

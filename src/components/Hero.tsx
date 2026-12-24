@@ -9,7 +9,7 @@ export default function Hero() {
       <div data-form="portrait" className="absolute inset-x-0 top-0 h-[58svh] lg:inset-y-0 lg:left-auto lg:h-auto lg:w-[52%]">
         {/* Shown until the 3D version takes over, and kept if 3D is not available. */}
         <div className="photo absolute inset-0 isolate transition-opacity duration-300">
-          <Image src="/affan.webp" alt="Mohamed Affan H" width={1500} height={1360} priority sizes="(min-width: 1024px) 60vw, 120vw" />
+          <Image src="/affan.webp" alt="Mohamed Affan H" width={1500} height={1360} priority sizes="(min-width: 1024px) 60vw, 80vw" />
         </div>
       </div>
       <div aria-hidden="true" className="absolute inset-x-0 top-[30svh] h-[32svh] bg-gradient-to-b from-transparent via-[#8f1829] via-55% to-[#8f1829] lg:hidden" />

@@ -19,8 +19,8 @@ const STEP = 36; // how much scrolling one step takes, in hundredths of the scre
 
 /** One project, one place. Scrolling (or the button) moves the story on, and the blocks act it out. */
 export default function Story({ id, frame, steps, anchors }: { id: string; anchors?: string[]; frame: keyof typeof FRAME; steps: Step[] }) {
-  const { ref, p, goTo } = useProgress<HTMLElement>();
-  const last = steps.length - 1, at = Math.round(p * last), now = steps[at];
+  const last = steps.length - 1, { ref, p, goTo } = useProgress<HTMLElement>(last);
+  const at = Math.round(p * last), now = steps[at];
   const text = useRef<HTMLDivElement>(null);
   // The button that was pressed belongs to the step that just left, so hand keyboard focus to the new one.
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function Story({ id, frame, steps, anchors }: { id: string; ancho
   return (
     <section ref={ref} id={id} data-bg={TONE[now.tone]} className="relative" style={{ height: `${last * STEP + 100}svh` }}>
       {anchors?.map((a, i) => <span key={a} id={a} aria-hidden="true" className="absolute left-0" style={{ top: `${i * STEP}svh` }} />)}
-      <div className="sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
+      <div className="far sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
         <div className={`wrap frame-${frame} grid h-full content-center items-center gap-x-10 gap-y-3 pb-12 ${FRAME[frame].grid}`}>
           <div ref={text} className={`grid items-start max-lg:order-last ${frame === "side" || frame === "page" ? "lg:items-center" : ""} ${FRAME[frame].text}`}>
             {steps.map((s, i) => (

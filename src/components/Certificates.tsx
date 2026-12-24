@@ -22,7 +22,7 @@ const out = { target: "_blank", rel: "noopener noreferrer" };
 
 /** The real certificates, each standing in front of its issuer's name in blocks. */
 export default function Certificates() {
-  const { ref, p, goTo } = useProgress<HTMLElement>();
+  const { ref, p, goTo } = useProgress<HTMLElement>(N - 1);
   const desk = useRef<HTMLDivElement>(null);
   const at = Math.round(p * (N - 1));
   const pick = (i: number) => goTo(i / (N - 1), true);
@@ -32,7 +32,7 @@ export default function Certificates() {
   };
   return (
     <section ref={ref} id="certificates" data-bg={LIST[at].tone} style={{ height: `calc(100svh + ${N - 1} * max(12svh, 110px))` }}>
-      <div onPointerMove={lean} className="sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
+      <div onPointerMove={lean} className="far sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
         <div className="wrap relative flex h-full flex-col pb-12 md:pb-24">
           <h2 className="pt-5 text-lg font-semibold md:pt-7">Certificates</h2>
           <div className="relative min-h-0 flex-1 md:static"><div data-form={`text:${LIST[at].blocks}`} data-grow={LIST[at].blocks.length < 4 ? 2.8 : 3.85} className="absolute -inset-x-6 inset-y-0 md:inset-x-0 md:bottom-auto md:top-[58px] md:h-[31svh]" /></div>

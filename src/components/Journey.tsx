@@ -21,7 +21,7 @@ export default function Journey() {
   const at = still ? Math.round(raw) : step + f * f * (3 - 2 * f), here = Math.round(at); // pauses on every stop long enough to read it
   return (
     <section ref={ref} id="experience" data-bg="#120b0b" style={{ height: `calc(100svh + ${N - 1} * max(16svh, 120px))` }}>
-      <div className="sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
+      <div className="far sticky top-0 h-[100svh] overflow-hidden pt-[68px]">
         <div className="wrap relative h-full">
           <h2 className="pt-6 text-lg font-semibold md:pt-8">The journey</h2>
           <ol className="grid">
