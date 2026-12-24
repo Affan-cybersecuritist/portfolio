@@ -127,19 +127,15 @@ html:has(.sheet[open]) { overflow: hidden; }
 .switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .switch:checked { background: var(--red); }
 .switch:checked::before { transform: translateX(20px); }
-/* The photo waits for the blocks to build it. If they never come, it fades in by itself. */
-@media (scripting: enabled) { .photo { animation: photo .4s 3.5s both; } }
-@keyframes photo { from { opacity: 0; } }
-html.flat .photo { animation: none; }
-html.gl .photo { animation: none; opacity: 0; }
+/* The same size and place as the blocks that take over (portrait in forms.ts), so nothing jumps. */
+.photo { container-type: size; }
+.photo img { position: absolute; bottom: 0; left: 50%; height: max(88%, 90.67cqw); width: auto; max-width: none; transform: translateX(-50%); }
+html.gl .photo { opacity: 0; }
 /* Text arrives as it is reached. Without scripts it is simply there. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   [data-in] { opacity: 0; transform: translateY(28px); transition: opacity .4s var(--d, 0ms), transform .55s cubic-bezier(.16,1,.3,1) var(--d, 0ms); }
   [data-in].in { opacity: 1; transform: none; }
 }
-.rise { display: block; overflow: hidden; padding-bottom: .02em; }
-.rise > span { display: block; animation: rise 1.1s cubic-bezier(.16,1,.3,1) var(--d, 0ms) both; }
-@keyframes rise { from { transform: translateY(105%); } }
 .cut { clip-path: polygon(0 0, 100% 5.5vw, 100% 100%, 0 calc(100% - 5.5vw)); }
 .skill { position: relative; padding: 2px 0; transition: color .25s; background: linear-gradient(var(--red), var(--red)) 0 92% / 0 3px no-repeat; transition: background-size .45s cubic-bezier(.16,1,.3,1), color .25s; }
 .skill:hover, .skill.on { background-size: 100% 3px; }

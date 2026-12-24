@@ -147,16 +147,17 @@ export function portrait(w: number, h: number, imgW: number, imgH: number, edge:
   // Empty space costs no blocks, so the person can be cut finer until they run out.
   let cols = 24, cells = cut(cols);
   for (let next = cut(cols + 1); next.length <= COUNT; next = cut(cols + 1)) { cells = next; cols++; }
-  const size = w / cols / h, pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 4), uv = new Float32Array(COUNT * 4);
+  const size = w / cols / h, pos = new Float32Array(COUNT * 4), col = new Float32Array(COUNT * 4), uv = new Float32Array(COUNT * 4), whole = new Float32Array(COUNT * 4);
   cells.forEach(([c, r], i) => {
     const x = (c + 0.5) / cols, y = (r + 0.5) * size;
     const near = Math.min(edge === "left" ? (x + 0.02) / 0.3 : 1, (1 - y) / 0.2 + 0.1); // the side nearest the text and the bottom are coming apart
     const loose = rand(i, 7) > near, on = !(loose && rand(i, 8) > 0.45);
     pos.set([(x - 0.5) * (w / h) - (loose && edge === "left" && x < 0.4 ? rand(i, 9) * 0.12 : 0), 0.5 - y - (loose ? rand(i, 6) * 0.03 : 0), loose ? 0.05 + rand(i, 4) * 0.2 : 0, on ? size * (loose ? 0.62 : 1) : 0], i * 4);
+    whole.set([(x - 0.5) * (w / h), 0.5 - y, 0, size], i * 4); // the photo before its edges come apart
     col.set([...DEEP, 1], i * 4);
     uv.set([u0 + (c / cols) * vw, v0 + r * size * vh, vw / cols, size * vh], i * 4);
   });
-  return { form: { pos, col }, uv };
+  return { form: { pos, col }, whole: { pos: whole, col }, uv };
 }
 
 export const HOT: RGB = [0.96, 0.26, 0.34];

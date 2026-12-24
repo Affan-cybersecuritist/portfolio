@@ -59,7 +59,7 @@ const CUBE = (() => {
   return new Float32Array(out);
 })();
 
-type Pose = { name: string; el: HTMLElement | null };
+type Pose = { name: string; el: HTMLElement | null; whole?: boolean };
 
 /**
  * The one 3D object that runs through the page. Any element with data-form is a slot for it:
@@ -83,8 +83,7 @@ export default function Stage() {
   useEffect(() => {
     const c = canvas.current!;
     const gl = c.getContext("webgl2", { antialias: true, alpha: true });
-    const flat = () => document.documentElement.classList.add("flat"); // without 3D the plain photo is shown instead
-    if (!gl) return flat();
+    if (!gl) return; // without 3D the plain photo stays in place
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const img = new Image();
     let raf = 0, dead = false;
@@ -94,7 +93,7 @@ export default function Stage() {
     // The hero already downloads a small version of the photo, so the blocks reuse that file.
     const shown = document.querySelector<HTMLImageElement>(".photo img")!;
     // decode() also fails when the browser swaps to another size meanwhile, so load whichever file it settled on.
-    shown.decode().catch(() => {}).then(() => { img.src = shown.currentSrc || "/affan.webp"; return img.decode(); }).then(() => !dead && start()).catch((e) => { console.error(e); flat(); });
+    shown.decode().catch(() => {}).then(() => { img.src = shown.currentSrc || "/affan.webp"; return img.decode(); }).then(() => !dead && start()).catch(console.error);
 
     const start = () => {
       const prog = gl.createProgram()!;
@@ -103,7 +102,7 @@ export default function Stage() {
         gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
       }
       gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); return flat(); }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return console.error(gl.getProgramInfoLog(prog));
       gl.useProgram(prog);
       const loc = (a: string) => gl.getAttribLocation(prog, a), uni = (u: string) => gl.getUniformLocation(prog, u);
       const U = Object.fromEntries(["R", "SA", "SB", "P", "K", "m", "T", "M"].map((u) => [u, uni(u)]));
@@ -137,9 +136,9 @@ export default function Stage() {
       const mask = pen.getImageData(0, 0, side, side).data;
       const solid = (u: number, v: number) => (u < 0 || v < 0 || u >= 1 || v >= 1 ? 0 : mask[(Math.floor(v * side) * side + Math.floor(u * side)) * 4 + 3] / 255);
 
-      let W = 0, H = 0, face: { form: Form; uv: Float32Array } | null = null, faceKey = "", m = 1, last = performance.now();
-      let opening = !still; // the first build is slower, so it can be seen
-      let detail = 1.5, slow = 0; // sharpness, lowered on computers that cannot keep up
+      let W = 0, H = 0, face: ReturnType<typeof portrait> | null = null, faceKey = "", m = 1, last = performance.now();
+      let opening = true; // the first change is slower, so it can be seen
+      let detail = 1.25, slow = 0; // sharpness, lowered on computers that cannot keep up
       let mx = -9999, my = -9999, tx = 0, tilt = 0;
       let A: Pose = { name: "cloud", el: null }, B: Pose = A;
 
@@ -149,7 +148,7 @@ export default function Stage() {
           const r = p.el.getBoundingClientRect(), key = `${Math.round(r.width)}x${Math.round(r.height)}`;
           if (key !== faceKey || !face) { face = portrait(r.width, r.height, img.width, img.height, W >= 1024 ? "left" : "bottom", solid); faceKey = key; }
           put.q(face.uv);
-          f = face.form;
+          f = p.whole ? face.whole : face.form;
         } else if (/^(text|bad):/.test(p.name)) f = words(p.name.slice(p.name.indexOf(":") + 1), getComputedStyle(document.querySelector("h1")!).fontFamily, p.name[0] === "b" ? HOT : undefined);
         else f = scene(p.name) ?? getForm(p.name);
         put[pos](f.pos); put[col](f.col);
@@ -206,7 +205,8 @@ export default function Stage() {
         const same = family(A) === family(B);
         m = Math.min(1, m + dt / (want.el === B.el && want.name === B.name ? (opening ? 1.7 : same ? 1.3 : 0.85) : 0.22));
         if (m === 1) opening = false;
-        gl.uniform1f(U.K, same ? 0.07 : 1); gl.uniform2f(U.P, POSE[family(A)]?.[1] ?? 0, POSE[family(B)]?.[1] ?? 0);
+        gl.uniform1f(U.K, !same ? 1 : B.name === "portrait" ? 0 : 0.07); // the face itself never scatters while its edges come apart
+        gl.uniform2f(U.P, POSE[family(A)]?.[1] ?? 0, POSE[family(B)]?.[1] ?? 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.uniform2f(U.R, W, H);
         gl.uniform4f(U.SA, ...place(A, now)); gl.uniform4f(U.SB, ...place(B, now));
@@ -216,9 +216,9 @@ export default function Stage() {
       };
 
       size();
-      // The page opens with the blocks flying in to build the face.
-      B = choose(); A = still ? B : { name: "cloud", el: null };
-      m = still ? 1 : 0;
+      // The page opens on the plain photo. The blocks take over in the same place, and only then do its edges come apart.
+      B = choose(); A = B.name === "portrait" ? { ...B, whole: true } : B;
+      m = still || A === B ? 1 : 0;
       load(A, "pA", "cA"); load(B, "pB", "cB");
       window.addEventListener("resize", size);
       window.addEventListener("pointermove", move, { passive: true });
