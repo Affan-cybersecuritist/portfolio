@@ -6,7 +6,7 @@ import { POSE, RISE, scene } from "@/lib/scenes";
 
 const VERT = `#version 300 es
 in vec3 v; in vec3 n; in vec4 pA; in vec4 pB; in vec4 cA; in vec4 cB; in vec4 q; in vec3 s;
-uniform vec2 R; uniform vec4 SA; uniform vec4 SB; uniform vec2 P; uniform float K; uniform float m; uniform float T; uniform vec2 M;
+uniform vec2 R; uniform vec4 SA; uniform vec4 SB; uniform vec2 P; uniform float K; uniform vec4 Q; uniform float m; uniform float T; uniform vec2 M;
 out vec4 col; out vec3 nor; out vec2 uv; out float lift;
 mat3 ry(float a){float c=cos(a),d=sin(a);return mat3(c,0,-d,0,1,0,d,0,c);}
 mat3 rx(float a){float c=cos(a),d=sin(a);return mat3(1,0,0,0,c,d,0,-d,c);}
@@ -16,20 +16,25 @@ vec3 ink(vec4 p,vec4 c){return c.a<0.&&p.x<.32?vec3(.96,.94,.91):c.rgb;}
 void main(){
   vec4 a=go(pA,cA),b=go(pB,cB);
   float t=clamp(m*1.75-s.x*.75,0.,1.); t=t*t*(3.-2.*t);
+  // Q is a shockwave: where it started, how far it has rolled, and whether it is the one that opens the page.
+  vec2 away=b.xy*SB.z+SB.xy-Q.xy; float reach=length(away);
+  if(Q.w>.5) t=smoothstep(0.,260.,Q.z-reach);
+  float hit=Q.z>0.?exp(-pow((reach-Q.z)/120.,2.))*clamp(cB.a,0.,1.):0.;
   float k=sin(3.14159*t);
   vec3 c=mix(rx(P.x)*ry(SA.w)*a.xyz*SA.z+vec3(SA.xy,0.),rx(P.y)*ry(SB.w)*b.xyz*SB.z+vec3(SB.xy,0.),t);
   c+=(s-.5)*k*R.y*.75*K; c.z+=k*180.*K;
+  c.xy+=away/max(reach,1.)*hit*46.*(.3+s.x); c.z+=hit*230.*(.25+s.y);
   float size=mix(a.w*SA.z,b.w*SB.z,t);
   col=vec4(mix(ink(a,cA),ink(b,cB),t),clamp(mix(cA.a,cB.a,t),0.,1.));
   float d=distance(c.xy,M);
   lift=exp(-d*d/16000.)*(1.-k);
   c.z+=lift*(col.a>.5?120.:26.)*(.4+s.y);
   c.xy+=sin(T*.5+s.yz*40.)*(1.-col.a)*(1.-k)*1.2;
-  mat3 rot=rx(mix(P.x,P.y,t))*ry(mix(SA.w,SB.w,t)+k*K*(s.y-.5)*9.+lift*col.a*(s.z-.5)*1.6)*rx(k*K*(s.z-.5)*9.+lift*col.a*(s.x-.5)*1.6);
+  mat3 rot=rx(mix(P.x,P.y,t))*ry(mix(SA.w,SB.w,t)+(k*K*9.+hit*4.)*(s.y-.5)+lift*col.a*(s.z-.5)*1.6)*rx((k*K*9.+hit*4.)*(s.z-.5)+lift*col.a*(s.x-.5)*1.6);
   vec3 w=c+rot*(v*size*mix(.94,1.,col.a));
   float p=(1500.-w.z)/1500.;
   gl_Position=vec4(w.xy*2./R,-w.z/5000.*p,p);
-  nor=rot*n;
+  nor=rot*n; lift=max(lift,hit);
   uv=n.z>.5?q.xy+vec2(v.x+.5,.5-v.y)*q.zw:q.xy+q.zw*.5;
 }`;
 const FRAG = `#version 300 es
@@ -105,7 +110,7 @@ export default function Stage() {
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return console.error(gl.getProgramInfoLog(prog));
       gl.useProgram(prog);
       const loc = (a: string) => gl.getAttribLocation(prog, a), uni = (u: string) => gl.getUniformLocation(prog, u);
-      const U = Object.fromEntries(["R", "SA", "SB", "P", "K", "m", "T", "M"].map((u) => [u, uni(u)]));
+      const U = Object.fromEntries(["R", "SA", "SB", "P", "K", "Q", "m", "T", "M"].map((u) => [u, uni(u)]));
 
       const cube = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, cube);
@@ -137,7 +142,7 @@ export default function Stage() {
       const solid = (u: number, v: number) => (u < 0 || v < 0 || u >= 1 || v >= 1 ? 0 : mask[(Math.floor(v * side) * side + Math.floor(u * side)) * 4 + 3] / 255);
 
       let W = 0, H = 0, face: ReturnType<typeof portrait> | null = null, faceKey = "", m = 1, last = performance.now();
-      let opening = true; // the first change is slower, so it can be seen
+      let opening = false, calm = 0, wave = -1, ox = 0, oy = 0; // the shockwave runs from 0 to 1, and -1 means there is none
       let detail = 1.25, slow = 0; // sharpness, lowered on computers that cannot keep up
       let mx = -9999, my = -9999, tx = 0, tilt = 0;
       let A: Pose = { name: "cloud", el: null }, B: Pose = A;
@@ -187,8 +192,16 @@ export default function Stage() {
       const move = (e: PointerEvent) => { mx = e.clientX - W / 2; my = H / 2 - e.clientY; tx = mx / W; };
       const away = () => { mx = my = -9999; tx = 0; };
 
+      // The words "what breaks" crack, and the shock rolls out from them. A click on the photo sends another one.
+      const strike = (from: { left: number; top: number; width: number; height: number }) => {
+        ox = from.left + from.width / 2 - W / 2; oy = H / 2 - from.top - from.height / 2; wave = 0;
+        const root = document.documentElement.classList;
+        root.remove("hit"); void c.offsetWidth; root.add("hit");
+      };
+      const tap = (e: MouseEvent) => { if (!opening && !still && B.name === "portrait" && !(e.target as HTMLElement).closest("a")) strike({ left: e.clientX, top: e.clientY, width: 0, height: 0 }); };
+
       const frame = (now: number) => {
-        const dt = Math.min(0.2, (now - last) / 1000);
+        const dt = Math.min(wave >= 0 ? 0.034 : 0.2, (now - last) / 1000); // a busy moment slows the wave instead of making it jump
         // About a second of slow frames, ignoring the long pauses of a hidden tab, costs one step of sharpness.
         slow = now - last > 24 && now - last < 120 ? slow + 1 : Math.max(0, slow - 0.5);
         if (slow > 40 && detail > 1) { detail -= 0.25; slow = 0; size(); }
@@ -203,8 +216,10 @@ export default function Stage() {
         // If the visitor has already moved on, hurry through this change to catch up.
         // Within one story the blocks walk to their next place. Between projects they fly.
         const same = family(A) === family(B);
-        m = Math.min(1, m + dt / (want.el === B.el && want.name === B.name ? (opening ? 1.7 : same ? 1.3 : 0.85) : 0.22));
-        if (m === 1) opening = false;
+        if (opening && wave < 0 && (calm += dt) > 0.55) strike(document.querySelector(".breaks")!.getBoundingClientRect());
+        if (wave >= 0 && (wave += dt / (want.el === B.el ? 1.5 : 0.3)) >= 1) { wave = -1; if (opening) m = 1; opening = false; }
+        gl.uniform4f(U.Q, ox, oy, wave < 0 ? -1 : (1 - (1 - wave) ** 1.7) * Math.hypot(W, H) * 1.15, opening ? 1 : 0);
+        if (!opening) m = Math.min(1, m + dt / (want.el === B.el && want.name === B.name ? (same ? 1.3 : 0.85) : 0.22));
         gl.uniform1f(U.K, !same ? 1 : B.name === "portrait" ? 0 : 0.07); // the face itself never scatters while its edges come apart
         gl.uniform2f(U.P, POSE[family(A)]?.[1] ?? 0, POSE[family(B)]?.[1] ?? 0);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -216,16 +231,19 @@ export default function Stage() {
       };
 
       size();
-      // The page opens on the plain photo. The blocks take over in the same place, and only then do its edges come apart.
+      // The page opens on the plain photo. The blocks take over in the same place, and then a shockwave takes its edges apart.
       B = choose(); A = B.name === "portrait" ? { ...B, whole: true } : B;
-      m = still || A === B ? 1 : 0;
+      opening = !still && A !== B;
+      m = opening ? 0 : 1;
       load(A, "pA", "cA"); load(B, "pB", "cB");
+      const top = document.querySelector<HTMLElement>("#top")!;
+      top.addEventListener("click", tap);
       window.addEventListener("resize", size);
       window.addEventListener("pointermove", move, { passive: true });
       document.addEventListener("pointerleave", away);
       document.documentElement.classList.add("gl");
       raf = requestAnimationFrame(frame);
-      stop = () => { window.removeEventListener("resize", size); window.removeEventListener("pointermove", move); document.removeEventListener("pointerleave", away); };
+      stop = () => { top.removeEventListener("click", tap); window.removeEventListener("resize", size); window.removeEventListener("pointermove", move); document.removeEventListener("pointerleave", away); };
     };
     let stop = () => {};
     return () => { dead = true; worker.terminate(); cancelAnimationFrame(raf); stop(); document.documentElement.classList.remove("gl"); };

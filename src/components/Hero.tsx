@@ -19,7 +19,7 @@ export default function Hero() {
           <span className="block">Affan <span className="text-[#1a0508]">H</span></span>
         </h1>
         <p className="mt-6 font-display text-2xl font-semibold leading-tight md:text-[34px]">
-          <span>I build systems that find <b className="text-[#1a0508]">what breaks</b><br />before attackers do.</span>
+          <span>I build systems that find <b className="breaks text-[#1a0508]" data-text="what breaks">what breaks</b><br />before attackers do.</span>
         </p>
         <p className="mt-5 max-w-[42ch] text-lg leading-relaxed text-white/90">
           Cybersecurity student and security research intern at Prophaze. Open to application security, analyst and VAPT internships for 2027.
