@@ -52,6 +52,7 @@ export const projects: Project[] = [
         body: "Measured on VAmPI, a vulnerable API written by someone else. It is a small benchmark: 4 documented bugs across 22 request and user pairs, with a requests file written for that app. It only tests the requests it is given, it needs test users and planted data, and it has no real-world finding yet. It refuses to send requests to public hosts.",
       },
     ],
+    github: "https://github.com/Affan-cybersecuritist/authz-hunt",
   },
   {
     id: "th",
